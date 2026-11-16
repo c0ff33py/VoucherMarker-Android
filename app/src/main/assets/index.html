@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voucher Maker — Offline Android</title>
+<script src="assets/html-to-image-lite.js"></script>
+<style>
+:root{--m:#8b1a1a}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#eee;color:#222;font-family:'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans-serif}
+.bar,.panel,.wrap{max-width:660px;margin:0 auto 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+button:disabled{opacity:.5;cursor:wait}
+button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans-serif;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--m);background:var(--m);color:#fff}
+.alt{background:#fff;color:var(--m)}
+.panel{display:none;background:#fff;padding:12px;border-radius:8px;font-size:13px}
+.panel textarea{width:100%;font:inherit;margin-top:4px}
+.cols{display:flex;gap:12px;flex-wrap:wrap}
+.theme-grid{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.swatch{width:38px;height:38px;padding:0;border-radius:50%;border:3px solid #fff;outline:1px solid #bbb;background:var(--swatch);font-size:0;min-width:38px}
+.swatch.active{outline:3px solid #222}
+.theme-custom{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.theme-custom input[type=color]{width:48px;height:38px;border:0;background:transparent;padding:0}
+.theme-note{color:#666;font-size:12px;margin-top:6px}
+.cols>div{flex:1;min-width:240px}
+#ht{width:100%;border-collapse:collapse}#ht td,#ht th{text-align:left;padding:4px;border-top:1px solid #ddd}
+.wrap{overflow-x:auto;max-width:760px}
+#paper:not(.dealer) .kc{display:none}
+#paper.dealer{width:720px}
+#paper.dealer .thx{visibility:hidden}
+.alt.on{background:var(--m);color:#fff}
+[contenteditable]{outline:0}
+#paper{width:720px;min-width:720px;background:#fff;padding:22px 24px 20px;margin:0 auto;overflow:visible}
+.head{display:flex;gap:14px;align-items:center}
+.logo{width:88px;height:88px;border-radius:50%;border:2px solid var(--m);object-fit:cover;flex:none;background:#f6e3e3}
+.shop{color:var(--m);font-weight:700;flex:1}
+.shop .en{font:700 30px/1.15 Arial,sans-serif}
+.shop .mm{font-size:15px;margin-top:2px}
+.shop .ph{font:700 14px Arial,sans-serif}
+.pay{display:flex;justify-content:space-between;margin-top:10px;font:700 15px Arial,sans-serif;color:var(--m)}
+.pay .b{display:inline-block;color:#fff;border-radius:5px;padding:2px 6px;font-size:11px;margin-right:5px}
+.meta{display:flex;justify-content:space-between;gap:20px;margin-top:6px;font:700 14px Arial,sans-serif;color:var(--m)}
+.f{display:flex;gap:6px;align-items:flex-end;margin-top:4px;position:relative}
+.r .v{min-width:170px}#date{padding-right:26px}
+.cal{position:absolute;right:0;bottom:1px;width:24px;height:22px;padding:0;font-size:14px;line-height:1;background:none;border:0;color:inherit}
+#dp{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+#name{font-size:16px;font-weight:700}
+.v{border-bottom:1.5px dashed var(--m);min-width:150px;min-height:20px;color:#222;font-weight:400;font-family:'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans-serif}
+#paper table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;margin-top:10px}
+#paper th{background:var(--m);color:#fff;border-radius:8px;padding:6px;font:700 14px Arial,sans-serif}
+#paper td{border:1px solid #333;padding:0;height:30px;position:relative;vertical-align:top}
+#paper td>div{padding:4px 6px;min-height:28px;font-size:14px;overflow-wrap:anywhere}
+#paper td.n{text-align:center;padding-top:5px;font-size:14px}
+#paper td.d>div{padding-right:26px}
+.num{text-align:right}
+.del{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:20px;height:20px;padding:0;border-radius:50%;font-size:13px;line-height:1;opacity:.55}
+.del:hover{opacity:1}
+.foot{display:flex;justify-content:space-between;margin-top:12px;align-items:flex-end}
+.thx{font-size:13px;font-weight:600;max-width:200px;line-height:1.7}
+.inv{font:22px 'Courier New',monospace;letter-spacing:2px;min-width:60px;text-align:center}
+.tot{border:1.5px solid #333;border-radius:8px;width:275px;font:700 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans-serif}
+.tot>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid #333}
+.tot>div:last-child{border:0}
+.tot span:last-child{min-width:80px;text-align:right;font-weight:400}
+#dd{position:fixed;z-index:9;display:none;background:#fff;border:1px solid var(--m);border-radius:8px;box-shadow:0 4px 14px #0003;max-height:220px;overflow-y:auto;min-width:200px;font-size:14px}
+#dd div{padding:8px 12px;cursor:pointer;border-bottom:1px solid #eee}
+#dd div.on{background:#f6e3e3}#dd small{color:#777;margin-left:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;display:none;z-index:10}
+@media(max-width:480px){body{padding:8px}.bar{gap:6px}.bar button,.bar .btn{font-size:12px;padding:8px 10px}.panel{padding:10px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="alt on" id="mc" onclick="setMode('c')">ဝယ်သူ ဘောက်ချာ</button>
+  <button class="alt" id="md" onclick="setMode('d')">ဒိုင်စာရင်း</button>
+  <button onclick="addRow(true)">+ အတန်းထည့်</button>
+  <button onclick="exportJpg()">JPG ထုတ်မယ်</button>
+  <button class="alt" onclick="clearAll()">အသစ်ပြန်စ</button>
+  <button class="alt" onclick="togglePanel('mgr')">စာရင်းစီမံ</button>
+  <button class="alt" onclick="togglePanel('hist')">မှတ်တမ်း</button>
+  <button class="alt" onclick="togglePanel('themePanel')">အရောင်ပြောင်း</button>
+  <label class="btn alt">Logo ရွေးမယ်<input type="file" accept="image/*" id="lg" hidden></label>
+</div>
+
+<div class="panel" id="themePanel">
+  <b>Interface Color / အရောင်ရွေးချယ်ရန်</b>
+  <div class="theme-grid" aria-label="Color presets">
+    <button type="button" class="swatch" title="Maroon" aria-label="Maroon" style="--swatch:#8b1a1a" onclick="setThemeColor('#8b1a1a')"></button>
+    <button type="button" class="swatch" title="Blue" aria-label="Blue" style="--swatch:#2457a6" onclick="setThemeColor('#2457a6')"></button>
+    <button type="button" class="swatch" title="Green" aria-label="Green" style="--swatch:#24734b" onclick="setThemeColor('#24734b')"></button>
+    <button type="button" class="swatch" title="Purple" aria-label="Purple" style="--swatch:#7040a0" onclick="setThemeColor('#7040a0')"></button>
+    <button type="button" class="swatch" title="Orange" aria-label="Orange" style="--swatch:#c45b16" onclick="setThemeColor('#c45b16')"></button>
+    <button type="button" class="swatch" title="Teal" aria-label="Teal" style="--swatch:#087f8c" onclick="setThemeColor('#087f8c')"></button>
+    <button type="button" class="swatch" title="Black" aria-label="Black" style="--swatch:#333333" onclick="setThemeColor('#333333')"></button>
+    <button type="button" class="swatch" title="Pink" aria-label="Pink" style="--swatch:#b83268" onclick="setThemeColor('#b83268')"></button>
+  </div>
+  <div class="theme-custom"><label for="customColor">ကိုယ်တိုင်အရောင်ရွေးမယ်</label><input id="customColor" type="color" value="#8b1a1a" onchange="setThemeColor(this.value)"></div>
+  <div class="theme-note">ရွေးထားတဲ့အရောင်ကို အလိုအလျောက်သိမ်းထားပြီး နောက်တစ်ကြိမ်ဖွင့်တဲ့အခါလည်း ဆက်အသုံးပြုနိုင်ပါတယ်။ Backup ထဲမှာလည်း ပါဝင်ပါတယ်။</div>
+</div>
+
+<div class="panel" id="mgr">
+  <div id="mtitle" style="font-weight:700;margin-bottom:8px"></div>
+  <div class="cols">
+    <div><b id="lc">Customer စာရင်း</b><br><small>တစ်ကြောင်းစီ - နာမည်, ဖုန်း</small>
+      <textarea id="tc" rows="8" placeholder="ဥပမာ&#10;ဦးမောင်မောင်, 09123456789"></textarea></div>
+    <div><b id="lp">ပစ္စည်းစာရင်း</b><br><small>တစ်ကြောင်းစီ - ပစ္စည်းနာမည်, စျေး (စျေးမထည့်လည်းရ)</small>
+      <textarea id="tp" rows="8" placeholder="ဥပမာ&#10;ဆန်းကစ်သီး, 7000&#10;ထောပတ်သီး, 3000"></textarea></div>
+    <div id="dbox" style="order:-1"><b>ဒိုင်စာရင်း</b><br><small>တစ်ကြောင်းစီ - ဒိုင်နာမည်, ဖုန်း</small>
+      <textarea id="tdl" rows="8" placeholder="ဥပမာ&#10;ဒိုင်မောင်မောင်, 09123456789"></textarea></div>
+  </div>
+  <button onclick="saveMgr()" style="margin-top:8px">သိမ်းမယ်</button>
+  <div style="margin-top:10px;padding-top:8px;border-top:1px solid #ddd;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="alt" onclick="backup()">Backup သိမ်းမယ်</button>
+    <label class="btn alt">Backup ပြန်ထည့်<input type="file" accept=".json,application/json" id="rs" hidden></label>
+    <small>စာရင်းတွေ၊ invoice မှတ်တမ်း၊ နံပါတ်၊ logo နဲ့ အရောင် setting ပါပါတယ်</small>
+  </div>
+</div>
+
+<div class="panel" id="hist">
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b id="htitle">ထုတ်ပြီး Invoice မှတ်တမ်း</b><button class="alt" onclick="csv()">CSV သိမ်းမယ်</button></div>
+  <div style="overflow-x:auto"><table id="ht"></table></div>
+</div>
+
+<div class="wrap"><div id="paper">
+  <div class="head">
+    <img class="logo" id="logo" alt="" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88'><rect width='88' height='88' fill='%23f6e3e3'/><text x='44' y='50' font-size='12' text-anchor='middle' fill='%238b1a1a'>LOGO</text></svg>">
+    <div class="shop">
+      <div class="en" contenteditable>Nang Sunder Tun</div>
+      <div class="mm" contenteditable>ခြံထွက်သီးနှံစုံ ရောင်းဝယ်ရေး(ပင်လောင်း၊တောင်ကြီး)</div>
+      <div class="ph" contenteditable>09771355060, 09686294813</div>
+    </div>
+  </div>
+  <div class="pay">
+    <div><span class="b" style="background:#1c4fa3">KBZ Pay</span><span contenteditable>09771355060</span></div>
+    <div><span class="b" style="background:var(--m)">AYA Pay</span><span class="b" style="background:#e8b100;color:#222">Wave Pay</span><span contenteditable>09788062450</span></div>
+  </div>
+  <div class="meta">
+    <div class="f" style="flex:1">Name :<span class="v" id="name" contenteditable style="flex:1"></span></div>
+    <div class="r">
+      <div class="f">Date &nbsp;&nbsp;:<span class="v" id="date" contenteditable></span><button class="cal" id="calbtn" data-html2canvas-ignore title="ရက်စွဲရွေးမယ်" type="button">📅</button><input type="date" id="dp" data-html2canvas-ignore tabindex="-1"></div>
+      <div class="f">Ph No :<span class="v" id="cphone" contenteditable></span></div>
+    </div>
+  </div>
+  <table>
+    <colgroup><col style="width:36px"><col class="kc" style="width:96px"><col><col style="width:68px"><col style="width:96px"><col style="width:110px"></colgroup>
+    <thead><tr><th>No</th><th class="kc">Customer</th><th>Description</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="foot">
+    <div class="thx">ယုံကြည်စွာ ဝယ်ယူအားပေးမှုအတွက်<br>ကျေးဇူးအထူးတင်ပါသည်။</div>
+    <div class="inv" id="inv" contenteditable inputmode="numeric"></div>
+    <div class="tot">
+      <div><span>စုစုပေါင်း</span><span id="total">0</span></div>
+      <div><span>ယခင်ကျန်ငွေ</span><span id="adv" contenteditable inputmode="decimal"></span></div>
+      <div><span>NSTမှ ပေးရန်ကျန်ငွေ</span><span id="nst" contenteditable inputmode="decimal"></span></div>
+      <div><span>ပေးရန်ကျန်ငွေ</span><span id="bal">0</span></div>
+    </div>
+  </div>
+</div></div>
+
+<div id="dd"></div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const rows=$('rows'),dd=$('dd');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+};
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.id);toast.id=setTimeout(()=>t.style.display='none',2500)}
+function downloadBlob(filename,blob){
+  if(window.AndroidBridge&&typeof AndroidBridge.saveDataUrl==='function'){
+    const reader=new FileReader();
+    reader.onload=()=>AndroidBridge.saveDataUrl(filename,blob.type||'application/octet-stream',reader.result);
+    reader.onerror=()=>toast('ဖိုင်ဖတ်မရပါ');
+    reader.readAsDataURL(blob);
+    return;
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+
+/* ---------- interface theme ---------- */
+const THEME_KEY='themeColor';
+function setThemeColor(color){
+  if(!/^#[0-9a-f]{6}$/i.test(color))return;
+  document.documentElement.style.setProperty('--m',color);
+  store.set(THEME_KEY,color);
+  if(window.AndroidBridge&&typeof AndroidBridge.setThemeColor==='function')AndroidBridge.setThemeColor(color);
+  const picker=$('customColor');if(picker)picker.value=color;
+  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.style.getPropertyValue('--swatch').trim().toLowerCase()===color.toLowerCase()));
+}
+
+/* ---------- numbers ---------- */
+const toLatin=s=>String(s).replace(/[၀-၉]/g,c=>'၀၁၂၃၄၅၆၇၈၉'.indexOf(c));
+const num=s=>{const m=toLatin(s).replace(/[,\s]/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):0};
+const money=n=>Math.round(n*100)/100;
+const fmt=n=>n?n.toLocaleString('en-US',{maximumFractionDigits:2}):'';
+const normNo=v=>toLatin(v).replace(/\D/g,'');
+/* Qty may be a sum/product like 40+50 or 30x2; no eval(), tiny parser */
+function evalExpr(s){
+  const t=s.replace(/[x×]/gi,'*').replace(/÷/g,'/').replace(/[,\s]/g,'');
+  if(!/^[\d.+\-*\/()]+$/.test(t))return null;
+  let i=0;
+  function atom(){
+    if(t[i]==='('){i++;const v=add();if(t[i]!==')')throw 0;i++;return v}
+    if(t[i]==='-'){i++;return -atom()}
+    const m=t.slice(i).match(/^\d*\.?\d+/);if(!m)throw 0;i+=m[0].length;return parseFloat(m[0]);
+  }
+  function mul(){let v=atom();while(t[i]==='*'||t[i]==='/'){const o=t[i++],r=atom();v=o==='*'?v*r:v/r}return v}
+  function add(){let v=mul();while(t[i]==='+'||t[i]==='-'){const o=t[i++],r=mul();v=o==='+'?v+r:v-r}return v}
+  try{const v=add();return i===t.length&&isFinite(v)&&v>=0?money(v):null}catch(e){return null}
+}
+function qtyParse(txt){
+  const m=toLatin(txt).trim().match(/^([\d.,\s+\-*x×\/÷()]*[\d)])\s*(.*)$/i);
+  if(!m)return {val:null,unit:'',isExpr:false};
+  return {val:evalExpr(m[1]),unit:m[2].trim(),isExpr:/[+\-*x×\/÷(]/i.test(m[1])};
+}
+const qtyVal=txt=>{const q=qtyParse(txt);return q.val!==null?q.val:num(txt)};
+
+/* ---------- invoice numbers & history ---------- */
+let mode=store.get('mode','c')==='d'?'d':'c';   // c = customer voucher, d = dealer (ဒိုင်) list
+const KEY=()=>mode==='d'?{h:'vhd',l:'lastNod',base:0}:{h:'vh',l:'lastNo',base:1013};
+const H=()=>store.get(KEY().h,[]).map(x=>({...x,no:String(x.no)}));
+function nextFree(){const k=KEY();return Math.max(k.base,+store.get(k.l,0)||0,...H().map(x=>+normNo(x.no)||0))+1}
+const C=(tr,c)=>tr.querySelector('td.'+c+'>div');   // value div of a column: k d q p a
+/* Customers (vc) are shared by the customer voucher and the dealer list.
+   Products stay separate: sell prices = vp, dealer buy prices = vpd. Dealers = vd. */
+const listFor=k=>k==='c'||k==='k'?store.get('vc',[]):k==='d'?store.get('vd',[]):store.get(mode==='d'?'vpd':'vp',[]);
+(()=>{ // one-time migration: older versions kept a separate dealer-side customer list (vcd)
+  const o=store.get('vcd',null);if(o===null)return;
+  const v=store.get('vc',[]),have=new Set(v.map(x=>x[0]));
+  o.forEach(x=>{if(!have.has(x[0]))v.push(x)});
+  if(store.set('vc',v))try{localStorage.removeItem('vcd')}catch(e){}
+})();
+function setMode(m){
+  mode=m==='d'?'d':'c';store.set('mode',mode);
+  $('paper').classList.toggle('dealer',mode==='d');
+  $('mc').classList.toggle('on',mode==='c');$('md').classList.toggle('on',mode==='d');
+  lastExp=null;$('inv').textContent=nextFree();hideDD();
+  if($('hist').style.display==='block')renderHist();
+  if($('mgr').style.display==='block')fillMgr();
+  calc();
+}
+let lastExp=null;
+
+/* ---------- rows ---------- */
+const ROW='<td class="n"></td><td class="k kc"><div contenteditable></div></td><td class="d"><div contenteditable></div><button class="del" data-html2canvas-ignore title="ဖျက်မယ်">×</button></td>'+
+  '<td class="q"><div contenteditable class="num" inputmode="decimal"></div></td>'+
+  '<td class="p"><div contenteditable class="num" inputmode="decimal"></div></td><td class="a"><div class="num"></div></td>';
+function addRow(focus){
+  const tr=document.createElement('tr');tr.innerHTML=ROW;rows.appendChild(tr);calc();
+  if(focus)C(tr,mode==='d'?'k':'d').focus();
+}
+rows.addEventListener('input',calc);
+rows.addEventListener('click',e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  b.closest('tr').remove();if(!rows.children.length)addRow();calc();
+});
+function calc(){
+  let t=0;
+  [...rows.children].forEach((tr,i)=>{
+    tr.cells[0].textContent=i+1;
+    const a=money(qtyVal(C(tr,'q').innerText)*num(C(tr,'p').innerText));
+    C(tr,'a').textContent=fmt(a);t+=a;
+  });
+  t=money(t);
+  $('total').textContent=fmt(t)||'0';
+  $('bal').textContent=fmt(money(t+num($('adv').innerText)-num($('nst').innerText)))||'0';
+}
+$('adv').addEventListener('input',calc);
+$('nst').addEventListener('input',calc);
+const today=()=>new Date().toLocaleDateString('en-GB');
+function clearAll(){
+  if(!confirm('အားလုံးရှင်းပြီး အသစ်စမလား?'))return;
+  rows.innerHTML='';addRow();
+  ['name','adv','nst','cphone'].forEach(i=>$(i).textContent='');
+  $('date').textContent=today();lastExp=null;$('inv').textContent=nextFree();calc();
+}
+
+/* ---------- dropdown (customers / products) ---------- */
+let cur=null,kind=null,items=[],hi=0;
+function kindOf(t){
+  if(!t||!t.isContentEditable)return null;
+  if(t.id==='name')return mode==='d'?'d':'c';
+  const td=t.parentElement;
+  if(td&&td.classList&&td.classList.contains('k'))return 'k';
+  if(td&&td.classList&&td.classList.contains('d'))return 'p';
+  return null;
+}
+function place(){
+  if(!cur||dd.style.display!=='block')return;
+  const b=cur.getBoundingClientRect(),h=dd.offsetHeight,w=dd.offsetWidth;
+  let top=b.bottom+2;if(top+h>innerHeight&&b.top>h)top=b.top-h-2;
+  dd.style.left=Math.max(4,Math.min(b.left,innerWidth-w-4))+'px';dd.style.top=top+'px';
+}
+function paintHi(){[...dd.children].forEach((d,i)=>d.classList.toggle('on',i===hi));const o=dd.children[hi];if(o)o.scrollIntoView({block:'nearest'})}
+function showDD(t){
+  kind=kindOf(t);cur=t;
+  if(!kind){hideDD();return}
+  const q=t.innerText.trim().toLowerCase();
+  items=listFor(kind).filter(x=>!q||x[0].toLowerCase().includes(q)).slice(0,30);
+  if(!items.length){hideDD();return}
+  hi=0;
+  dd.innerHTML=items.map((x,i)=>`<div data-i="${i}">${esc(x[0])}<small>${esc(x[1]||'')}</small></div>`).join('');
+  dd.style.display='block';paintHi();place();
+}
+function hideDD(){dd.style.display='none'}
+function pick(x){
+  if(!cur)return;
+  if(kind==='c'||kind==='d'){cur.textContent=x[0];if(x[1])$('cphone').textContent=x[1];hideDD()}
+  else if(kind==='k'){cur.textContent=x[0];hideDD();C(cur.closest('tr'),'d').focus()}
+  else{
+    const tr=cur.closest('tr'),q=C(tr,'q'),p=C(tr,'p');
+    cur.textContent=x[0];
+    if(!q.innerText.trim())q.textContent='1';
+    if(x[1])p.textContent=fmt(num(x[1]));
+    calc();hideDD();
+    q.focus();const r=document.createRange();r.selectNodeContents(q);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  }
+}
+document.addEventListener('focusin',e=>showDD(e.target));
+document.addEventListener('input',e=>{if(e.target===cur)showDD(e.target)});
+dd.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-i]');if(d)pick(items[d.dataset.i])});
+addEventListener('scroll',place,true);addEventListener('resize',place);
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(!t.isContentEditable)return;
+  const open=dd.style.display==='block'&&t===cur;
+  if(e.key==='Enter'){e.preventDefault();if(open&&items[hi])pick(items[hi]);else hideDD();return}
+  if(!open)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:items.length-1))%items.length;paintHi()}
+  else if(e.key==='Escape')hideDD();
+});
+
+/* ---------- plain-text paste & tidy on blur ---------- */
+document.addEventListener('paste',e=>{
+  if(!e.target.isContentEditable)return;
+  e.preventDefault();
+  document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\s*\n\s*/g,' '));
+});
+document.addEventListener('focusout',e=>{
+  const t=e.target;if(!t.isContentEditable)return;
+  const td=t.closest('td'),txt=t.innerText;
+  if(td&&td.classList.contains('q')){
+    const q=qtyParse(txt);
+    t.textContent=q.isExpr&&q.val!==null?String(q.val)+(q.unit?' '+q.unit:''):toLatin(txt).trim().replace(/(\d)\s*[+\-*x×\/÷]+$/i,'$1');
+  }
+  else if((td&&td.classList.contains('p'))||t.id==='adv'||t.id==='nst'){const n=num(txt);t.textContent=n?fmt(n):''}
+  else if(t.id==='inv')t.textContent=normNo(txt)||nextFree();
+  else t.textContent=txt.replace(/\s+/g,' ').trim();
+  calc();
+  setTimeout(()=>{if(document.activeElement!==cur)hideDD()},150);
+});
+
+/* ---------- manager panel ---------- */
+function fillMgr(){
+  const dm=mode==='d',L=a=>a.map(x=>x[1]?x[0]+', '+x[1]:x[0]).join('\n');
+  $('mtitle').textContent=dm?'စာရင်းစီမံ — ဒိုင်စာရင်း (ဒီ mode အတွက်ပဲ သီးသန့်စာရင်းတွေပါ)':'စာရင်းစီမံ — ဝယ်သူ ဘောက်ချာ';
+  $('dbox').style.display=dm?'':'none';
+  $('lc').textContent='Customer စာရင်း (ဝယ်သူ ဘောက်ချာ + ဒိုင်စာရင်း နှစ်ခုလုံးမှာ သုံးမယ်)';
+  $('lp').textContent=dm?'ပစ္စည်းစာရင်း (ဒိုင်ဆီက ယူစျေး)':'ပစ္စည်းစာရင်း (ရောင်းစျေး)';
+  $('tc').value=L(store.get('vc',[]));
+  $('tp').value=L(store.get(dm?'vpd':'vp',[]));
+  $('tdl').value=L(store.get('vd',[]));
+}
+function togglePanel(id){
+  const p=$(id),open=p.style.display!=='block';
+  ['mgr','hist','themePanel'].forEach(x=>$(x).style.display='none');
+  if(!open)return;
+  p.style.display='block';
+  if(id==='mgr')fillMgr();else renderHist();
+}
+const lines=t=>t.split('\n').map(l=>l.trim()).filter(Boolean);
+function saveMgr(){
+  const nameTel=l=>{const i=l.search(/[,，]/);return i<0?[l,'']:[l.slice(0,i).trim(),l.slice(i+1).trim()]};
+  const c=lines($('tc').value).map(nameTel);
+  const p=lines($('tp').value).map(l=>{const m=l.match(/^(.*?)\s*[,，]\s*([0-9၀-၉][0-9၀-၉,.]*)$/);return m?[m[1].trim(),toLatin(m[2]).replace(/,/g,'')]:[l,'']});
+  const ok=store.set('vc',c)&&(mode==='d'
+    ?store.set('vpd',p)&&store.set('vd',lines($('tdl').value).map(nameTel))
+    :store.set('vp',p));
+  if(ok){$('mgr').style.display='none';toast('သိမ်းပြီးပါပြီ')}
+  else alert('သိမ်းမရပါ (browser storage ပိတ်ထားနိုင်ပါတယ်)');
+}
+
+/* ---------- backup / restore (data lives only in this browser) ---------- */
+const BK=['vc','vp','vd','vpd','vh','vhd','lastNo','lastNod','logo','themeColor'];
+function backup(){
+  const out={app:'voucher',v:1,saved:new Date().toISOString(),data:{}};
+  BK.forEach(k=>{const v=store.get(k,null);if(v!==null)out.data[k]=v});
+  downloadBlob('voucher_backup_'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(out)],{type:'application/json'}));
+  store.set('lastBackup',Date.now());toast('Backup သိမ်းပြီးပါပြီ');
+}
+$('rs').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let b;try{b=JSON.parse(rd.result)}catch(err){alert('Backup ဖိုင် မမှန်ပါ');return}
+    if(!b||b.app!=='voucher'||!b.data){alert('ဒီဖိုင်က voucher backup မဟုတ်ပါ');return}
+    if(!confirm('Backup ထဲက စာရင်းတွေနဲ့ အစားထိုးမယ်၊ invoice မှတ်တမ်းကိုတော့ ပေါင်းထည့်မယ်။ ဆက်လုပ်မလား?'))return;
+    const d=b.data;
+    ['vc','vp','vd','vpd','logo','themeColor'].forEach(k=>{if(d[k]!==undefined)store.set(k,d[k])});
+    [['vh','lastNo'],['vhd','lastNod']].forEach(([h,l])=>{
+      if(!Array.isArray(d[h]))return;
+      const cur=store.get(h,[]),have=new Set(cur.map(x=>String(x.no)));
+      store.set(h,cur.concat(d[h].filter(x=>!have.has(String(x.no)))));
+      store.set(l,Math.max(+store.get(l,0)||0,+d[l]||0,...d[h].map(x=>+normNo(x.no)||0)));
+    });
+    const lg=store.get('logo','');if(lg)$('logo').src=lg;
+    setThemeColor(store.get('themeColor','#8b1a1a'));
+    lastExp=null;setMode(mode);fillMgr();renderHist();toast('Backup ပြန်ထည့်ပြီးပါပြီ');
+  };
+  rd.readAsText(f);
+};
+
+/* ---------- history ---------- */
+function renderHist(){
+  $('htitle').textContent=mode==='d'?'ဒိုင်စာရင်း မှတ်တမ်း':'ထုတ်ပြီး Invoice မှတ်တမ်း';
+  const h=H().sort((a,b)=>(+b.no)-(+a.no));
+  $('ht').innerHTML=h.length?'<tr><th>No</th><th>Name</th><th>Date</th><th>ပေးရန်ကျန်</th><th></th></tr>'+
+    h.map(x=>`<tr><td>${esc(x.no)}</td><td>${esc(x.name||'-')}</td><td>${esc(x.date||'')}</td><td>${fmt(x.bal)||0}</td><td><button class="alt" style="padding:2px 8px" data-del="${esc(x.no)}">×</button></td></tr>`).join('')
+    :'<tr><td>မှတ်တမ်း မရှိသေးပါ</td></tr>';
+}
+$('ht').addEventListener('click',e=>{
+  const no=e.target.dataset&&e.target.dataset.del;if(!no)return;
+  if(confirm('Invoice '+no+' ကို မှတ်တမ်းထဲက ဖျက်မလား? (နံပါတ်ကို ပြန်မသုံးပါ)')){store.set(KEY().h,H().filter(x=>x.no!==no));renderHist()}
+});
+function csv(){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const t='\ufeffNo,Name,Phone,Date,Total,Previous,NST,Balance,Items\n'+H().map(x=>[x.no,x.name,x.phone,x.date,x.total,x.prev,x.nst||0,x.bal,x.items].map(q).join(',')).join('\n');
+  downloadBlob(mode==='d'?'dealer_history.csv':'invoice_history.csv',new Blob([t],{type:'text/csv;charset=utf-8'}));
+}
+
+/* ---------- date picker ---------- */
+const dp=$('dp');
+const pad=n=>String(n).padStart(2,'0');
+function toISO(t){const m=toLatin(t).match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);return m?m[3]+'-'+pad(m[2])+'-'+pad(m[1]):''}
+$('calbtn').onclick=()=>{
+  const n=new Date();
+  dp.value=toISO($('date').innerText)||n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
+  try{dp.showPicker()}catch(e){dp.focus();dp.click()}
+};
+dp.onchange=()=>{if(dp.value){const [y,m,d]=dp.value.split('-');$('date').textContent=d+'/'+m+'/'+y}};
+
+/* ---------- logo ---------- */
+$('lg').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{
+    const s=Math.min(1,256/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const d=c.toDataURL('image/jpeg',.88);$('logo').src=d;store.set('logo',d);URL.revokeObjectURL(url);
+  };
+  img.onerror=()=>alert('ပုံကို ဖတ်မရပါ');
+  img.src=url;e.target.value='';
+};
+
+/* ---------- export one complete voucher as JPG ---------- */
+async function renderPaper(node,maxScale=3,maxSide=12000){
+  // Capture the complete voucher dimensions, not the visible browser viewport.
+  // Share exports can request a smaller scale and a maximum pixel dimension.
+  const width=Math.max(node.offsetWidth,node.scrollWidth);
+  const height=Math.max(node.offsetHeight,node.scrollHeight);
+  const ratio=Math.min(maxScale,maxSide/Math.max(width,height));
+  const skip=n=>!(n.hasAttribute&&n.hasAttribute('data-html2canvas-ignore'));
+  const common={
+    backgroundColor:'#fff',
+    width,
+    height,
+    canvasWidth:Math.ceil(width*ratio),
+    canvasHeight:Math.ceil(height*ratio),
+    style:{width:width+'px',maxWidth:'none',margin:'0',overflow:'visible'}
+  };
+  if(window.htmlToImage){
+    try{
+      // First pass loads fonts/images; second pass renders at print-quality scale.
+      await htmlToImage.toCanvas(node,{...common,pixelRatio:1,canvasWidth:width,canvasHeight:height,filter:skip});
+      return await htmlToImage.toCanvas(node,{...common,pixelRatio:ratio,filter:skip});
+    }catch(e){console.warn('html-to-image failed, trying html2canvas',e)}
+  }
+  if(typeof html2canvas!=='undefined'){
+    return html2canvas(node,{
+      scale:ratio,
+      backgroundColor:'#fff',
+      useCORS:true,
+      width,
+      height,
+      windowWidth:Math.max(window.innerWidth,width),
+      windowHeight:Math.max(window.innerHeight,height),
+      scrollX:0,
+      scrollY:0
+    });
+  }
+  throw new Error('PNG library မရပါ။ အင်တာနက်စစ်ပါ');
+}
+let exporting=false;   // ignore double-clicks while an export is still rendering
+async function exportJpg(){
+  if(exporting)return;exporting=true;
+  const btn=document.querySelector('[onclick="exportJpg()"]');if(btn)btn.disabled=true;
+  try{await exportJpgRun()}catch(err){alert('JPG မထုတ်နိုင်ပါ: '+err.message)}
+  finally{exporting=false;if(btn)btn.disabled=false}
+}
+async function exportJpgRun(){
+  if(!window.htmlToImage&&typeof html2canvas==='undefined'){alert('JPG library မရပါ။ အင်တာနက်ချိတ်ထားသလား စစ်ပါ။');return}
+  hideDD();if(document.activeElement)document.activeElement.blur();
+  const trs=[...rows.children];
+  const cell=(tr,c)=>C(tr,c).innerText.trim();
+  const filled=trs.filter(tr=>(mode==='d'?['k','d','q','p']:['d','q','p']).some(c=>cell(tr,c)));
+  if(!filled.length&&!confirm('ပစ္စည်းစာရင်း မရှိသေးပါ။ ဆက်ထုတ်မလား?'))return;
+  let no=normNo($('inv').innerText)||String(nextFree());
+  if(no!==lastExp&&H().some(x=>x.no===no)){
+    const n=String(nextFree());alert('Invoice နံပါတ် '+no+' သုံးပြီးသားပါ။ '+n+' နဲ့ ထုတ်ပေးပါမယ်။');no=n;
+  }
+  $('inv').textContent=no;
+  const hidden=filled.length?trs.filter(tr=>!filled.includes(tr)):[];
+  hidden.forEach(tr=>tr.style.display='none');
+  (filled.length?filled:trs).forEach((tr,i)=>tr.cells[0].textContent=i+1);
+  let canvas=null;
+  try{
+    await document.fonts.ready;
+    canvas=await renderPaper($('paper'));
+  }catch(err){alert('JPG မထုတ်နိုင်ပါ: '+err.message)}
+  finally{hidden.forEach(tr=>tr.style.display='');calc()}
+  if(!canvas)return;
+  const name=$('name').innerText.trim(),nm=name.replace(/[\\/:*?"<>|]/g,'');
+  const blob=await new Promise((resolve,reject)=>{
+    canvas.toBlob(b=>b?resolve(b):reject(new Error('JPG ဖိုင်ဖန်တီးမရပါ')),'image/jpeg',0.80);
+  });
+  downloadBlob((mode==='d'?'D':'')+no+(nm?'_'+nm:'')+'.jpg',blob);
+  const rec={no,name,phone:$('cphone').innerText.trim(),date:$('date').innerText.trim(),
+    total:num($('total').innerText),prev:num($('adv').innerText),nst:num($('nst').innerText),bal:num($('bal').innerText),
+    mode,
+    items:filled.map(tr=>(mode==='d'?cell(tr,'k')+' | ':'')+cell(tr,'d')+' | '+cell(tr,'q')+' x '+cell(tr,'p')).join(' ; ')};
+  const K=KEY(),ok=store.set(K.h,H().filter(x=>x.no!==no).concat(rec))&&store.set(K.l,Math.max(+store.get(K.l,0)||0,+no));
+  lastExp=no;renderHist();
+  toast(ok?'Invoice '+no+' မှတ်ပြီးပါပြီ':'မှတ်တမ်းသိမ်းမရပါ — နံပါတ်ကို ကိုယ်တိုင်မှတ်ထားပါ');
+}
+
+/* ---------- init ---------- */
+const lg=store.get('logo','');if(lg)$('logo').src=lg;
+setThemeColor(store.get('themeColor','#8b1a1a'));
+$('date').textContent=today();
+addRow();
+setMode(mode);
+{ // gentle reminder if there is data but no recent backup (data is stored only in this browser)
+  const used=store.get('vh',[]).length+store.get('vhd',[]).length>0,last=+store.get('lastBackup',0)||0;
+  if(used&&Date.now()-last>14*864e5)setTimeout(()=>toast('Backup မယူတာ ကြာပြီ — စာရင်းစီမံ ထဲက "Backup သိမ်းမယ်" နှိပ်ပါ'),800);
+}
+</script>
+</body>
+</html>
