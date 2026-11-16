@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -26,6 +28,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.util.Locale;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4107;
@@ -150,6 +153,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void captureVoucher(String filename, double left, double top,
+                                  double width, double height, double viewportWidth) {
+            runOnUiThread(() -> captureVoucherBitmap(filename, left, top, width, height, viewportWidth));
+        }
+
+        @JavascriptInterface
         public void saveDataUrl(String filename, String mimeType, String dataUrl) {
             try {
                 if (dataUrl == null || !dataUrl.contains(",")) {
@@ -194,6 +203,89 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show());
             }
         }
+    }
+
+    private void captureVoucherBitmap(String filename, double cssLeft, double cssTop,
+                                      double cssWidth, double cssHeight, double viewportWidth) {
+        Bitmap full = null;
+        Bitmap voucher = null;
+        try {
+            if (webView == null || webView.getWidth() <= 0 || webView.getHeight() <= 0 || viewportWidth <= 0) {
+                throw new IllegalStateException("WebView အရွယ်အစား မရနိုင်ပါ");
+            }
+
+            // The JS viewport width is in CSS pixels; WebView view dimensions are physical pixels.
+            float pxPerCss = webView.getWidth() / (float) viewportWidth;
+            full = Bitmap.createBitmap(webView.getWidth(), webView.getHeight(), Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(full);
+            canvas.drawColor(Color.WHITE);
+            webView.draw(canvas);
+
+            int left = Math.max(0, Math.min(full.getWidth() - 1, Math.round((float) cssLeft * pxPerCss)));
+            int top = Math.max(0, Math.min(full.getHeight() - 1, Math.round((float) cssTop * pxPerCss)));
+            int right = Math.max(left + 1, Math.min(full.getWidth(), Math.round((float) (cssLeft + cssWidth) * pxPerCss)));
+            int bottom = Math.max(top + 1, Math.min(full.getHeight(), Math.round((float) (cssTop + cssHeight) * pxPerCss)));
+            voucher = Bitmap.createBitmap(full, left, top, right - left, bottom - top);
+
+            saveBitmapToDownloads(filename, voucher);
+            final String savedName = safeFilename(filename);
+            Toast.makeText(MainActivity.this,
+                    "JPG သိမ်းပြီးပါပြီ — Downloads/Voucher Maker/" + savedName,
+                    Toast.LENGTH_LONG).show();
+            notifyVoucherCapture(true, "JPG သိမ်းပြီးပါပြီ — " + savedName);
+        } catch (Exception e) {
+            String message = e.getMessage() == null ? "JPG သိမ်းမရပါ" : e.getMessage();
+            Toast.makeText(MainActivity.this, "JPG မထုတ်နိုင်ပါ: " + message, Toast.LENGTH_LONG).show();
+            notifyVoucherCapture(false, message);
+        } finally {
+            if (voucher != null && voucher != full && !voucher.isRecycled()) voucher.recycle();
+            if (full != null && !full.isRecycled()) full.recycle();
+        }
+    }
+
+    private void saveBitmapToDownloads(String filename, Bitmap bitmap) throws Exception {
+        String safeName = safeFilename(filename);
+        if (!safeName.toLowerCase(Locale.ROOT).endsWith(".jpg")) {
+            safeName = safeName.replaceAll("\\.[^.]+$", "") + ".jpg";
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+            values.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+            values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS + "/Voucher Maker");
+            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            Uri savedUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (savedUri == null) throw new IllegalStateException("Downloads ဖိုင် မဖန်တီးနိုင်ပါ");
+            try (OutputStream output = getContentResolver().openOutputStream(savedUri)) {
+                if (output == null) throw new IllegalStateException("Downloads ဖိုင် ဖွင့်မရပါ");
+                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 92, output)) {
+                    throw new IllegalStateException("JPG ဖိုင် encode မလုပ်နိုင်ပါ");
+                }
+                output.flush();
+            }
+            ContentValues completed = new ContentValues();
+            completed.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            getContentResolver().update(savedUri, completed, null, null);
+        } else {
+            File folder = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Voucher Maker");
+            if (!folder.exists() && !folder.mkdirs()) throw new IllegalStateException("Download folder မဖန်တီးနိုင်ပါ");
+            File file = new File(folder, safeName);
+            try (FileOutputStream output = new FileOutputStream(file)) {
+                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 92, output)) {
+                    throw new IllegalStateException("JPG ဖိုင် encode မလုပ်နိုင်ပါ");
+                }
+                output.flush();
+            }
+        }
+    }
+
+    private void notifyVoucherCapture(boolean success, String message) {
+        if (webView == null) return;
+        String script = "if(window.__nativeVoucherCaptureResult){window.__nativeVoucherCaptureResult(" +
+                (success ? "true" : "false") + "," + JSONObject.quote(message == null ? "" : message) + ");}";
+        webView.evaluateJavascript(script, null);
     }
 
     private String safeFilename(String filename) {

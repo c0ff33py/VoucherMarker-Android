@@ -81,3 +81,10 @@ also sets `crossorigin="anonymous"` before assigning an image source.
 
 After updating, build a new APK with GitHub Actions. Export a backup from the
 old app before installing the new build.
+
+
+## JPG export fix (v1.0.1)
+
+Android APK builds now export the voucher using a native Android WebView-to-Bitmap capture and save the JPEG through Android MediaStore. Android no longer calls HTML Canvas `toBlob()` for voucher export, so the previous `Tainted canvases may not be exported` failure path is bypassed. The standalone browser HTML continues to use its browser-side renderer.
+
+After pulling this update, build a new APK with GitHub Actions. Back up existing voucher data before uninstalling an older debug APK if Android reports a signature conflict.

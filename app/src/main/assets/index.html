@@ -459,6 +459,68 @@ $('lg').onchange=e=>{
   img.src=url;e.target.value='';
 };
 
+/* ---------- Android-native voucher screenshot (avoids tainted HTML canvas) ---------- */
+function capturePaperWithAndroid(filename){
+  return new Promise((resolve,reject)=>{
+    if(!window.AndroidBridge || typeof AndroidBridge.captureVoucher !== 'function'){
+      reject(new Error('Android native JPG renderer မရနိုင်ပါ'));
+      return;
+    }
+    const paper=$('paper');
+    const width=Math.max(paper.offsetWidth,paper.scrollWidth);
+    const height=Math.max(paper.offsetHeight,paper.scrollHeight);
+    const viewportWidth=Math.max(1,window.innerWidth||document.documentElement.clientWidth);
+    const viewportHeight=Math.max(1,window.innerHeight||document.documentElement.clientHeight);
+    const scale=Math.min(1,(viewportWidth-16)/width,(viewportHeight-16)/height);
+    const oldX=window.scrollX,oldY=window.scrollY;
+    const style=document.createElement('style');
+    style.id='__nativeVoucherCaptureStyle';
+    style.textContent=`
+      html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#fff!important}
+      body.__nativeVoucherCapture>*:not(.wrap){display:none!important}
+      body.__nativeVoucherCapture .wrap{display:block!important;position:fixed!important;left:0!important;top:0!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;margin:0!important;padding:0!important;overflow:visible!important}
+      body.__nativeVoucherCapture #paper{display:block!important;position:relative!important;left:0!important;top:0!important;width:${width}px!important;min-width:${width}px!important;margin:0!important;transform:scale(${scale})!important;transform-origin:top left!important}
+    `;
+    document.head.appendChild(style);
+    document.body.classList.add('__nativeVoucherCapture');
+    window.scrollTo(0,0);
+    let finished=false;
+    const cleanup=()=>{
+      if(finished)return;
+      finished=true;
+      if(window.__nativeVoucherCaptureTimer)clearTimeout(window.__nativeVoucherCaptureTimer);
+      delete window.__nativeVoucherCaptureTimer;
+      delete window.__nativeVoucherCaptureResult;
+      document.body.classList.remove('__nativeVoucherCapture');
+      style.remove();
+      window.scrollTo(oldX,oldY);
+    };
+    window.__nativeVoucherCaptureResult=(ok,message)=>{
+      cleanup();
+      if(ok)resolve(message||'JPG သိမ်းပြီးပါပြီ');
+      else reject(new Error(message||'Android မှ JPG သိမ်းမရပါ'));
+    };
+    window.__nativeVoucherCaptureTimer=setTimeout(()=>{
+      cleanup();
+      reject(new Error('JPG ဖန်တီးရန် အချိန်ကုန်သွားပါသည်။ ထပ်စမ်းကြည့်ပါ'));
+    },30000);
+    const ready=async()=>{
+      try{
+        if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+        await Promise.all(Array.from(paper.querySelectorAll('img')).map(img=>{
+          if(img.complete)return Promise.resolve();
+          return new Promise(resolveImage=>{img.onload=resolveImage;img.onerror=resolveImage});
+        }));
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          const rect=paper.getBoundingClientRect();
+          AndroidBridge.captureVoucher(filename,rect.left,rect.top,rect.width,rect.height,viewportWidth);
+        }));
+      }catch(err){cleanup();reject(err)}
+    };
+    ready();
+  });
+}
+
 /* ---------- export one complete voucher as JPG ---------- */
 async function renderPaper(node,maxScale=3,maxSide=12000){
   // Capture the complete voucher dimensions, not the visible browser viewport.
@@ -505,7 +567,9 @@ async function exportJpg(){
   finally{exporting=false;if(btn)btn.disabled=false}
 }
 async function exportJpgRun(){
-  if(!window.htmlToImage&&typeof html2canvas==='undefined'){alert('JPG library မရပါ။ အင်တာနက်ချိတ်ထားသလား စစ်ပါ။');return}
+  if(!window.htmlToImage&&typeof html2canvas==='undefined'&&!(window.AndroidBridge&&typeof AndroidBridge.captureVoucher==='function')){
+    alert('JPG library မရပါ။');return;
+  }
   hideDD();if(document.activeElement)document.activeElement.blur();
   const trs=[...rows.children];
   const cell=(tr,c)=>C(tr,c).innerText.trim();
@@ -519,25 +583,39 @@ async function exportJpgRun(){
   const hidden=filled.length?trs.filter(tr=>!filled.includes(tr)):[];
   hidden.forEach(tr=>tr.style.display='none');
   (filled.length?filled:trs).forEach((tr,i)=>tr.cells[0].textContent=i+1);
-  let canvas=null;
-  try{
-    await document.fonts.ready;
-    canvas=await renderPaper($('paper'));
-  }catch(err){alert('JPG မထုတ်နိုင်ပါ: '+err.message)}
-  finally{hidden.forEach(tr=>tr.style.display='');calc()}
-  if(!canvas)return;
+
   const name=$('name').innerText.trim(),nm=name.replace(/[\\/:*?"<>|]/g,'');
-  const blob=await new Promise((resolve,reject)=>{
-    canvas.toBlob(b=>b?resolve(b):reject(new Error('JPG ဖိုင်ဖန်တီးမရပါ')),'image/jpeg',0.80);
-  });
-  downloadBlob((mode==='d'?'D':'')+no+(nm?'_'+nm:'')+'.jpg',blob);
+  const filename=(mode==='d'?'D':'')+no+(nm?'_'+nm:'')+'.jpg';
+  let exported=false;
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    if(window.AndroidBridge&&typeof AndroidBridge.captureVoucher==='function'){
+      // Android: let the native WebView render directly to a Bitmap and save JPEG.
+      // Do not create or export an HTML canvas here; that avoids WebView canvas tainting.
+      await capturePaperWithAndroid(filename);
+      exported=true;
+    }else{
+      const canvas=await renderPaper($('paper'));
+      const blob=await new Promise((resolve,reject)=>{
+        try{canvas.toBlob(b=>b?resolve(b):reject(new Error('JPG ဖိုင်ဖန်တီးမရပါ')),'image/jpeg',0.80)}
+        catch(err){reject(err)}
+      });
+      downloadBlob(filename,blob);
+      exported=true;
+    }
+  }catch(err){
+    alert('JPG မထုတ်နိုင်ပါ: '+(err&&err.message?err.message:String(err)));
+  }finally{
+    hidden.forEach(tr=>tr.style.display='');calc();
+  }
+  if(!exported)return;
   const rec={no,name,phone:$('cphone').innerText.trim(),date:$('date').innerText.trim(),
     total:num($('total').innerText),prev:num($('adv').innerText),nst:num($('nst').innerText),bal:num($('bal').innerText),
     mode,
     items:filled.map(tr=>(mode==='d'?cell(tr,'k')+' | ':'')+cell(tr,'d')+' | '+cell(tr,'q')+' x '+cell(tr,'p')).join(' ; ')};
   const K=KEY(),ok=store.set(K.h,H().filter(x=>x.no!==no).concat(rec))&&store.set(K.l,Math.max(+store.get(K.l,0)||0,+no));
   lastExp=no;renderHist();
-  toast(ok?'Invoice '+no+' မှတ်ပြီးပါပြီ':'မှတ်တမ်းသိမ်းမရပါ — နံပါတ်ကို ကိုယ်တိုင်မှတ်ထားပါ');
+  if(!(window.AndroidBridge&&typeof AndroidBridge.captureVoucher==='function'))toast(ok?'Invoice '+no+' မှတ်ပြီးပါပြီ':'မှတ်တမ်းသိမ်းမရပါ — နံပါတ်ကို ကိုယ်တိုင်မှတ်ထားပါ');
 }
 
 /* ---------- init ---------- */
