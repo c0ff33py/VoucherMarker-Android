@@ -323,7 +323,7 @@ public class MainActivity extends Activity {
             output = Bitmap.createBitmap(outputWidth, outputHeight, Bitmap.Config.RGB_565);
             Canvas canvas = new Canvas(output);
             canvas.drawColor(Color.WHITE);
-            canvas.scale(outputScale, outputScale);
+            canvas.scale((float) outputScale, (float) outputScale);
             // Bitmap bounds clip off unused viewport space while retaining all voucher rows.
             picture.draw(canvas);
 
