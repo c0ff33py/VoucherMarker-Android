@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Picture;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,7 +17,6 @@ import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
-import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -50,8 +50,7 @@ public class MainActivity extends Activity {
     private final ExecutorService exportExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Runnable exportTimeoutRunnable;
-    private Runnable restoreWebViewAfterCapture;
-    private volatile int exportGeneration = 0;
+        private volatile int exportGeneration = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -151,7 +150,6 @@ public class MainActivity extends Activity {
         if (exportTimeoutRunnable != null) mainHandler.removeCallbacks(exportTimeoutRunnable);
         captureInProgress = false;
         exportGeneration++;
-        restoreCaptureLayout();
         exportExecutor.shutdown();
         if (webView != null) {
             webView.removeJavascriptInterface("AndroidBridge");
@@ -224,56 +222,22 @@ public class MainActivity extends Activity {
         mainHandler.postDelayed(exportTimeoutRunnable, 60_000L);
 
         final String outputName = ensureJpgFilename(filename);
-        final float density = getResources().getDisplayMetrics().density;
-        final int drawWidthPx = Math.max(1, Math.round((float) cssWidth * density));
-        final int drawHeightPx = Math.max(1, Math.round((float) cssHeight * density));
-
-        final double maxBySide = (double) MAX_EXPORT_SIDE_PX / Math.max(cssWidth, cssHeight);
-        final double maxByPixels = Math.sqrt((double) MAX_EXPORT_PIXELS / (cssWidth * cssHeight));
-        final double outputScale = Math.min(density, Math.min(maxBySide, maxByPixels));
-        final int bitmapWidth = Math.max(1, (int) Math.round(cssWidth * outputScale));
-        final int bitmapHeight = Math.max(1, (int) Math.round(cssHeight * outputScale));
-
-        final int previousWidth = Math.max(1, webView.getWidth());
-        final int previousHeight = Math.max(1, webView.getHeight());
-        final int previousScrollX = webView.getScrollX();
-        final int previousScrollY = webView.getScrollY();
-        final ViewGroup.LayoutParams previousLayoutParams = webView.getLayoutParams();
-
-        restoreWebViewAfterCapture = () -> {
-            if (webView == null) return;
-            if (previousLayoutParams != null) webView.setLayoutParams(previousLayoutParams);
-            webView.measure(
-                    View.MeasureSpec.makeMeasureSpec(previousWidth, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(previousHeight, View.MeasureSpec.EXACTLY));
-            webView.layout(0, 0, previousWidth, previousHeight);
-            webView.scrollTo(previousScrollX, previousScrollY);
-        };
-
         webView.post(() -> {
             if (!isCaptureCurrent(generation) || webView == null) return;
             try {
-                // Temporarily make the WebView's drawing surface as large as the complete
-                // voucher document. enableSlowWholeDocumentDraw() allows onDraw(Canvas)
-                // to render content outside the on-screen viewport.
                 webView.scrollTo(0, 0);
-                webView.measure(
-                        View.MeasureSpec.makeMeasureSpec(drawWidthPx, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(drawHeightPx, View.MeasureSpec.EXACTLY));
-                webView.layout(0, 0, drawWidthPx, drawHeightPx);
-
                 webView.postVisualStateCallback(SystemClock.uptimeMillis(),
                         new WebView.VisualStateCallback() {
                             @Override
                             public void onComplete(long requestId) {
-                                captureWholeDocumentOnUi(
-                                        generation, outputName, bitmapWidth, bitmapHeight,
-                                        drawWidthPx, drawHeightPx);
+                                captureWholeDocumentPicture(
+                                        generation, outputName, cssWidth, cssHeight);
                             }
                         });
             } catch (Exception e) {
-                showToast("Voucher ကို ပုံဖမ်းမရပါ: " + readableError(e));
-                notifyVoucherCapture(false, "Voucher ကို ပုံဖမ်းမရပါ: " + readableError(e));
+                String message = "Voucher Render မအောင်မြင်ပါ: " + readableError(e);
+                showToast(message);
+                notifyVoucherCapture(false, message);
                 finishCaptureState();
             }
         });
@@ -283,60 +247,103 @@ public class MainActivity extends Activity {
         return captureInProgress && exportGeneration == generation;
     }
 
-    private void captureWholeDocumentOnUi(int generation, String filename,
-                                           int bitmapWidth, int bitmapHeight,
-                                           int drawWidthPx, int drawHeightPx) {
+    @SuppressWarnings("deprecation")
+    private void captureWholeDocumentPicture(int generation, String filename,
+                                             double expectedCssWidth, double expectedCssHeight) {
         if (!isCaptureCurrent(generation) || webView == null) return;
 
-        Bitmap bitmap = null;
+        final Picture picture;
         try {
-            bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.RGB_565);
-            Canvas canvas = new Canvas(bitmap);
-            canvas.drawColor(Color.WHITE);
-            canvas.scale(bitmapWidth / (float) drawWidthPx, bitmapHeight / (float) drawHeightPx);
-            // Draw the whole WebView content; this is not a screenshot of the visible viewport.
-            webView.draw(canvas);
-
-            restoreCaptureLayout();
-            final Bitmap completedBitmap = bitmap;
-            exportExecutor.execute(() -> {
-                try {
-                    if (!isCaptureCurrent(generation)) return;
-                    saveBitmapToDownloads(filename, completedBitmap);
-                    if (isCaptureCurrent(generation)) {
-                        showToast("Voucher JPG အပြည့်အစုံ သိမ်းပြီးပါပြီ — Downloads/Voucher Maker/" + filename);
-                        notifyVoucherCapture(true, "JPG အပြည့်အစုံ သိမ်းပြီးပါပြီ — " + filename);
-                    }
-                } catch (Exception e) {
-                    if (isCaptureCurrent(generation)) {
-                        String message = "JPG မသိမ်းနိုင်ပါ: " + readableError(e);
-                        showToast(message);
-                        notifyVoucherCapture(false, message);
-                    }
-                } finally {
-                    if (!completedBitmap.isRecycled()) completedBitmap.recycle();
-                    finishCaptureState();
-                }
-            });
-            bitmap = null; // ownership transferred to the export worker
-        } catch (OutOfMemoryError error) {
-            if (bitmap != null && !bitmap.isRecycled()) bitmap.recycle();
-            notifyVoucherCapture(false, "Voucher ပုံအရွယ်အစား ကြီးလွန်းလို့ Memory မလုံလောက်ပါ။ အတန်းအရေအတွက် လျှော့ပြီး ထပ်စမ်းပါ");
-            finishCaptureState();
+            // Unlike WebView.draw(Canvas), capturePicture() is documented to snapshot
+            // the entire displayed HTML document, not only the current viewport.
+            picture = webView.capturePicture();
         } catch (Exception e) {
-            if (bitmap != null && !bitmap.isRecycled()) bitmap.recycle();
-            String message = "JPG မထုတ်နိုင်ပါ: " + readableError(e);
+            String message = "Full-page Picture မဖမ်းနိုင်ပါ: " + readableError(e);
+            showToast(message);
+            notifyVoucherCapture(false, message);
+            finishCaptureState();
+            return;
+        }
+
+        if (picture == null || picture.getWidth() <= 0 || picture.getHeight() <= 0) {
+            String message = "Full-page Picture အရွယ်အစား မရပါ";
+            showToast(message);
+            notifyVoucherCapture(false, message);
+            finishCaptureState();
+            return;
+        }
+
+        final int sourceWidth = picture.getWidth();
+        final int sourceHeight = picture.getHeight();
+        final double expectedRatio = expectedCssWidth / expectedCssHeight;
+        final double actualRatio = (double) sourceWidth / (double) sourceHeight;
+        final double ratioError = Math.abs(actualRatio - expectedRatio) / expectedRatio;
+
+        // Fail safely rather than saving another viewport-only or truncated image.
+        if (ratioError > 0.12) {
+            String message = "Full-page စစ်ဆေးမှု မအောင်မြင်ပါ။ Capture " +
+                    sourceWidth + "×" + sourceHeight + " / Voucher " +
+                    Math.round(expectedCssWidth) + "×" + Math.round(expectedCssHeight) +
+                    " ဖြစ်နေပါတယ်။ မပြည့်စုံတဲ့ JPG ကို မသိမ်းထားပါ";
+            showToast(message);
+            notifyVoucherCapture(false, message);
+            finishCaptureState();
+            return;
+        }
+
+        try {
+            exportExecutor.execute(() -> renderPictureAndSaveJpg(
+                    generation, picture, sourceWidth, sourceHeight, filename));
+        } catch (Exception e) {
+            String message = "JPG worker မစနိုင်ပါ: " + readableError(e);
             showToast(message);
             notifyVoucherCapture(false, message);
             finishCaptureState();
         }
     }
 
-    private void restoreCaptureLayout() {
-        Runnable restore = restoreWebViewAfterCapture;
-        restoreWebViewAfterCapture = null;
-        if (restore != null) {
-            try { restore.run(); } catch (Exception ignored) { }
+    private void renderPictureAndSaveJpg(int generation, Picture picture,
+                                         int sourceWidth, int sourceHeight, String filename) {
+        Bitmap output = null;
+        try {
+            if (!isCaptureCurrent(generation)) return;
+
+            double scaleBySide = (double) MAX_EXPORT_SIDE_PX / Math.max(sourceWidth, sourceHeight);
+            double scaleByPixels = Math.sqrt((double) MAX_EXPORT_PIXELS /
+                    ((double) sourceWidth * (double) sourceHeight));
+            double outputScale = Math.min(3.0, Math.min(scaleBySide, scaleByPixels));
+            if (outputScale <= 0 || !Double.isFinite(outputScale)) {
+                throw new IllegalStateException("JPG အရွယ်အစား တွက်ချက်မရပါ");
+            }
+
+            int outputWidth = Math.max(1, (int) Math.round(sourceWidth * outputScale));
+            int outputHeight = Math.max(1, (int) Math.round(sourceHeight * outputScale));
+            output = Bitmap.createBitmap(outputWidth, outputHeight, Bitmap.Config.RGB_565);
+            Canvas canvas = new Canvas(output);
+            canvas.drawColor(Color.WHITE);
+            canvas.scale(outputWidth / (float) sourceWidth, outputHeight / (float) sourceHeight);
+            // Draw the Picture object, which represents the full WebView document.
+            picture.draw(canvas);
+
+            if (!isCaptureCurrent(generation)) return;
+            saveBitmapToDownloads(filename, output);
+            if (isCaptureCurrent(generation)) {
+                showToast("Voucher JPG အပြည့်အစုံ သိမ်းပြီးပါပြီ — Downloads/Voucher Maker/" + filename);
+                notifyVoucherCapture(true, "JPG အပြည့်အစုံ သိမ်းပြီးပါပြီ — " + filename);
+            }
+        } catch (OutOfMemoryError error) {
+            if (isCaptureCurrent(generation)) {
+                notifyVoucherCapture(false, "Voucher ပုံအရွယ်အစား ကြီးလွန်းလို့ Memory မလုံလောက်ပါ။ အတန်းအရေအတွက် လျှော့ပြီး ထပ်စမ်းပါ");
+            }
+        } catch (Exception e) {
+            if (isCaptureCurrent(generation)) {
+                String message = "JPG မထုတ်နိုင်ပါ: " + readableError(e);
+                showToast(message);
+                notifyVoucherCapture(false, message);
+            }
+        } finally {
+            if (output != null && !output.isRecycled()) output.recycle();
+            finishCaptureState();
         }
     }
 
