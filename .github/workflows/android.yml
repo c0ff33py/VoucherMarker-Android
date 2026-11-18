@@ -57,9 +57,11 @@ jobs:
           test -s app/src/main/assets/index.html
           test -s app/src/main/assets/assets/html-to-image-lite.js
           cmp VoucherMaker-Offline.html app/src/main/assets/index.html
-          grep -q 'createPrintDocumentAdapter' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
-          grep -q 'PdfRenderer' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
-          ! grep -q 'webView.draw(canvas)' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          grep -q 'enableSlowWholeDocumentDraw' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          grep -q 'postVisualStateCallback' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          grep -q 'webView.draw(canvas)' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          ! grep -q 'new PrintDocumentAdapter.LayoutResultCallback' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          ! grep -q 'new PrintDocumentAdapter.WriteResultCallback' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           node --check app/src/main/assets/assets/html-to-image-lite.js
           python3 - <<'PYJS'
           import re

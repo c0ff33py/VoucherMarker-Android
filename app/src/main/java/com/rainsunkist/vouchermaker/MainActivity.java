@@ -6,24 +6,17 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CancellationSignal;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
-import android.print.PageRange;
-import android.print.PrintAttributes;
-import android.print.PrintDocumentAdapter;
-import android.print.PrintDocumentInfo;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -42,14 +35,13 @@ import java.io.OutputStream;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4107;
-    private static final int MAX_EXPORT_SIDE_PX = 12000;
-    private static final long MAX_EXPORT_PIXELS = 32_000_000L;
+    private static final int MAX_EXPORT_SIDE_PX = 10000;
+    private static final long MAX_EXPORT_PIXELS = 20_000_000L;
 
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
@@ -58,6 +50,8 @@ public class MainActivity extends Activity {
     private final ExecutorService exportExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Runnable exportTimeoutRunnable;
+    private Runnable restoreWebViewAfterCapture;
+    private volatile int exportGeneration = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,6 +60,8 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.WHITE);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
+        // Must be enabled before the first WebView is created; needed for whole-document draw.
+        WebView.enableSlowWholeDocumentDraw();
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(238, 238, 238));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -153,6 +149,9 @@ public class MainActivity extends Activity {
             fileChooserCallback = null;
         }
         if (exportTimeoutRunnable != null) mainHandler.removeCallbacks(exportTimeoutRunnable);
+        captureInProgress = false;
+        exportGeneration++;
+        restoreCaptureLayout();
         exportExecutor.shutdown();
         if (webView != null) {
             webView.removeJavascriptInterface("AndroidBridge");
@@ -210,168 +209,134 @@ public class MainActivity extends Activity {
             notifyVoucherCapture(false, "Voucher အရွယ်အစား မမှန်ပါ: " + cssWidth + " × " + cssHeight);
             return;
         }
+
         captureInProgress = true;
+        final int generation = ++exportGeneration;
         setExportBusy(true);
+
         if (exportTimeoutRunnable != null) mainHandler.removeCallbacks(exportTimeoutRunnable);
         exportTimeoutRunnable = () -> {
-            if (captureInProgress) {
-                captureInProgress = false;
-                notifyVoucherCapture(false, "Native PDF Export အချိန်ကျော်သွားပါသည်။ ထပ်မကြိုးစားမီ ခဏစောင့်ပါ");
-                setExportBusy(false);
+            if (isCaptureCurrent(generation)) {
+                notifyVoucherCapture(false, "JPG Export အချိန်ကျော်သွားပါသည်။ စာမျက်နှာအရှည်/အတန်းအရေအတွက်ကို စစ်ပြီး ထပ်စမ်းပါ");
+                finishCaptureState();
             }
         };
-        mainHandler.postDelayed(exportTimeoutRunnable, 85_000L);
+        mainHandler.postDelayed(exportTimeoutRunnable, 60_000L);
 
         final String outputName = ensureJpgFilename(filename);
-        final File pdfFile = new File(getCacheDir(), "voucher-export-" + System.currentTimeMillis() + ".pdf");
-        final int widthMils = cssPixelsToMils(cssWidth);
-        final int heightMils = cssPixelsToMils(cssHeight);
+        final float density = getResources().getDisplayMetrics().density;
+        final int drawWidthPx = Math.max(1, Math.round((float) cssWidth * density));
+        final int drawHeightPx = Math.max(1, Math.round((float) cssHeight * density));
 
-        // PDF page size maps CSS px at 96 CSS px per inch. Margins are zero.
-        PrintAttributes attributes = new PrintAttributes.Builder()
-                .setMediaSize(new PrintAttributes.MediaSize("voucher", "Voucher", widthMils, heightMils))
-                .setResolution(new PrintAttributes.Resolution("voucher300", "Voucher 300 DPI", 300, 300))
-                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
-                .build();
+        final double maxBySide = (double) MAX_EXPORT_SIDE_PX / Math.max(cssWidth, cssHeight);
+        final double maxByPixels = Math.sqrt((double) MAX_EXPORT_PIXELS / (cssWidth * cssHeight));
+        final double outputScale = Math.min(density, Math.min(maxBySide, maxByPixels));
+        final int bitmapWidth = Math.max(1, (int) Math.round(cssWidth * outputScale));
+        final int bitmapHeight = Math.max(1, (int) Math.round(cssHeight * outputScale));
 
-        final PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter("Voucher Maker");
-        final CancellationSignal cancellation = new CancellationSignal();
-        final AtomicBoolean adapterFinished = new AtomicBoolean(false);
-        adapter.onStart();
+        final int previousWidth = Math.max(1, webView.getWidth());
+        final int previousHeight = Math.max(1, webView.getHeight());
+        final int previousScrollX = webView.getScrollX();
+        final int previousScrollY = webView.getScrollY();
+        final ViewGroup.LayoutParams previousLayoutParams = webView.getLayoutParams();
 
-        webView.postVisualStateCallback(SystemClock.uptimeMillis(), requestId -> {
-            adapter.onLayout(null, attributes, cancellation, new PrintDocumentAdapter.LayoutResultCallback() {
-                @Override
-                public void onLayoutFinished(PrintDocumentInfo info, boolean changed) {
-                    // PrintDocumentAdapter callbacks may arrive off the main thread.
-                    runOnUiThread(() -> {
-                        if (!captureInProgress) { finishAdapterOnce(adapter, adapterFinished); return; }
-                        if (info == null || info.getPageCount() == 0) {
-                            failExport(adapter, adapterFinished, pdfFile, "Voucher PDF စာမျက်နှာ မထွက်လာပါ");
-                            return;
-                        }
-                        ParcelFileDescriptor descriptor = null;
-                        try {
-                            descriptor = ParcelFileDescriptor.open(pdfFile,
-                                    ParcelFileDescriptor.MODE_CREATE |
-                                    ParcelFileDescriptor.MODE_TRUNCATE |
-                                    ParcelFileDescriptor.MODE_READ_WRITE);
-                            ParcelFileDescriptor target = descriptor;
-                            adapter.onWrite(new PageRange[]{PageRange.ALL_PAGES}, target, cancellation,
-                                    new PrintDocumentAdapter.WriteResultCallback() {
-                                        @Override
-                                        public void onWriteFinished(PageRange[] pages) {
-                                            closeQuietly(target);
-                                            finishAdapterOnce(adapter, adapterFinished);
-                                            if (captureInProgress) {
-                                                try {
-                                                    exportExecutor.execute(() -> renderPdfAndSaveJpg(pdfFile, outputName));
-                                                } catch (Exception e) {
-                                                    failExport(adapter, adapterFinished, pdfFile, "JPG worker မစနိုင်ပါ: " + readableError(e));
-                                                }
-                                            } else {
-                                                try { pdfFile.delete(); } catch (Exception ignored) { }
-                                            }
-                                        }
+        restoreWebViewAfterCapture = () -> {
+            if (webView == null) return;
+            if (previousLayoutParams != null) webView.setLayoutParams(previousLayoutParams);
+            webView.measure(
+                    View.MeasureSpec.makeMeasureSpec(previousWidth, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(previousHeight, View.MeasureSpec.EXACTLY));
+            webView.layout(0, 0, previousWidth, previousHeight);
+            webView.scrollTo(previousScrollX, previousScrollY);
+        };
 
-                                        @Override
-                                        public void onWriteFailed(CharSequence error) {
-                                            closeQuietly(target);
-                                            failExport(adapter, adapterFinished, pdfFile, "PDF ရေးမရပါ: " + error);
-                                        }
+        webView.post(() -> {
+            if (!isCaptureCurrent(generation) || webView == null) return;
+            try {
+                // Temporarily make the WebView's drawing surface as large as the complete
+                // voucher document. enableSlowWholeDocumentDraw() allows onDraw(Canvas)
+                // to render content outside the on-screen viewport.
+                webView.scrollTo(0, 0);
+                webView.measure(
+                        View.MeasureSpec.makeMeasureSpec(drawWidthPx, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(drawHeightPx, View.MeasureSpec.EXACTLY));
+                webView.layout(0, 0, drawWidthPx, drawHeightPx);
 
-                                        @Override
-                                        public void onWriteCancelled() {
-                                            closeQuietly(target);
-                                            failExport(adapter, adapterFinished, pdfFile, "JPG Export ကို ပယ်ဖျက်လိုက်ပါတယ်");
-                                        }
-                                    });
-                        } catch (Exception e) {
-                            closeQuietly(descriptor);
-                            failExport(adapter, adapterFinished, pdfFile, "PDF ဖိုင်မဖန်တီးနိုင်ပါ: " + readableError(e));
-                        }
-                    });
-                }
-
-                @Override
-                public void onLayoutFailed(CharSequence error) {
-                    failExport(adapter, adapterFinished, pdfFile, "Voucher Layout မအောင်မြင်ပါ: " + error);
-                }
-
-                @Override
-                public void onLayoutCancelled() {
-                    failExport(adapter, adapterFinished, pdfFile, "Voucher Layout ကို ပယ်ဖျက်လိုက်ပါတယ်");
-                }
-            }, null);
+                webView.postVisualStateCallback(SystemClock.uptimeMillis(),
+                        new WebView.VisualStateCallback() {
+                            @Override
+                            public void onComplete(long requestId) {
+                                captureWholeDocumentOnUi(
+                                        generation, outputName, bitmapWidth, bitmapHeight,
+                                        drawWidthPx, drawHeightPx);
+                            }
+                        });
+            } catch (Exception e) {
+                showToast("Voucher ကို ပုံဖမ်းမရပါ: " + readableError(e));
+                notifyVoucherCapture(false, "Voucher ကို ပုံဖမ်းမရပါ: " + readableError(e));
+                finishCaptureState();
+            }
         });
     }
 
-    private void renderPdfAndSaveJpg(File pdfFile, String filename) {
-        Bitmap output = null;
-        try (ParcelFileDescriptor descriptor = ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY);
-             PdfRenderer renderer = new PdfRenderer(descriptor)) {
-            int pageCount = renderer.getPageCount();
-            if (pageCount < 1) throw new IllegalStateException("PDF ထဲမှာ စာမျက်နှာမရှိပါ");
-            if (pageCount > 24) throw new IllegalStateException("Voucher ကို စာမျက်နှာ " + pageCount + " မျက်နှာခွဲထွက်နေပါတယ်။ Print layout ကို စစ်ဆေးရပါမယ်");
+    private boolean isCaptureCurrent(int generation) {
+        return captureInProgress && exportGeneration == generation;
+    }
 
-            int[] widths = new int[pageCount];
-            int[] heights = new int[pageCount];
-            long rawHeight = 0;
-            int rawWidth = 0;
-            for (int i = 0; i < pageCount; i++) {
-                try (PdfRenderer.Page page = renderer.openPage(i)) {
-                    widths[i] = page.getWidth();
-                    heights[i] = page.getHeight();
-                    rawWidth = Math.max(rawWidth, widths[i]);
-                    rawHeight += heights[i];
-                }
-            }
-            if (rawWidth <= 0 || rawHeight <= 0) throw new IllegalStateException("PDF အရွယ်အစား မမှန်ပါ");
+    private void captureWholeDocumentOnUi(int generation, String filename,
+                                           int bitmapWidth, int bitmapHeight,
+                                           int drawWidthPx, int drawHeightPx) {
+        if (!isCaptureCurrent(generation) || webView == null) return;
 
-            double scale = Math.min(3.5, (double) MAX_EXPORT_SIDE_PX / Math.max(rawWidth, rawHeight));
-            double pixelCount = rawWidth * rawHeight * scale * scale;
-            if (pixelCount > MAX_EXPORT_PIXELS) scale *= Math.sqrt((double) MAX_EXPORT_PIXELS / pixelCount);
-            int outWidth = Math.max(1, (int) Math.round(rawWidth * scale));
-            int outHeight = Math.max(1, (int) Math.round(rawHeight * scale));
-            output = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888);
-            Canvas composite = new Canvas(output);
-            composite.drawColor(Color.WHITE);
-            Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
-            int currentTop = 0;
+        Bitmap bitmap = null;
+        try {
+            bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.RGB_565);
+            Canvas canvas = new Canvas(bitmap);
+            canvas.drawColor(Color.WHITE);
+            canvas.scale(bitmapWidth / (float) drawWidthPx, bitmapHeight / (float) drawHeightPx);
+            // Draw the whole WebView content; this is not a screenshot of the visible viewport.
+            webView.draw(canvas);
 
-            for (int i = 0; i < pageCount; i++) {
-                try (PdfRenderer.Page page = renderer.openPage(i)) {
-                    int pageWidth = Math.max(1, (int) Math.round(widths[i] * scale));
-                    int pageHeight = Math.max(1, (int) Math.round(heights[i] * scale));
-                    Bitmap pageBitmap = Bitmap.createBitmap(pageWidth, pageHeight, Bitmap.Config.ARGB_8888);
-                    try {
-                        pageBitmap.eraseColor(Color.WHITE);
-                        page.render(pageBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
-                        composite.drawBitmap(pageBitmap, 0, currentTop, paint);
-                    } finally {
-                        pageBitmap.recycle();
+            restoreCaptureLayout();
+            final Bitmap completedBitmap = bitmap;
+            exportExecutor.execute(() -> {
+                try {
+                    if (!isCaptureCurrent(generation)) return;
+                    saveBitmapToDownloads(filename, completedBitmap);
+                    if (isCaptureCurrent(generation)) {
+                        showToast("Voucher JPG အပြည့်အစုံ သိမ်းပြီးပါပြီ — Downloads/Voucher Maker/" + filename);
+                        notifyVoucherCapture(true, "JPG အပြည့်အစုံ သိမ်းပြီးပါပြီ — " + filename);
                     }
-                    currentTop += pageHeight;
+                } catch (Exception e) {
+                    if (isCaptureCurrent(generation)) {
+                        String message = "JPG မသိမ်းနိုင်ပါ: " + readableError(e);
+                        showToast(message);
+                        notifyVoucherCapture(false, message);
+                    }
+                } finally {
+                    if (!completedBitmap.isRecycled()) completedBitmap.recycle();
+                    finishCaptureState();
                 }
-            }
-
-            saveBitmapToDownloads(filename, output);
-            showToast("Voucher JPG အပြည့်အစုံ သိမ်းပြီးပါပြီ — Downloads/Voucher Maker/" + filename);
-            notifyVoucherCapture(true, "JPG အပြည့်အစုံ သိမ်းပြီးပါပြီ — " + filename);
+            });
+            bitmap = null; // ownership transferred to the export worker
         } catch (OutOfMemoryError error) {
+            if (bitmap != null && !bitmap.isRecycled()) bitmap.recycle();
             notifyVoucherCapture(false, "Voucher ပုံအရွယ်အစား ကြီးလွန်းလို့ Memory မလုံလောက်ပါ။ အတန်းအရေအတွက် လျှော့ပြီး ထပ်စမ်းပါ");
+            finishCaptureState();
         } catch (Exception e) {
+            if (bitmap != null && !bitmap.isRecycled()) bitmap.recycle();
             String message = "JPG မထုတ်နိုင်ပါ: " + readableError(e);
             showToast(message);
             notifyVoucherCapture(false, message);
-        } finally {
-            if (output != null && !output.isRecycled()) output.recycle();
-            // Never leave temporary PDF files behind, including after export failures.
-            // Delete all stale voucher PDFs from this app's private cache.
-            File[] files = getCacheDir().listFiles((dir, name) -> name.startsWith("voucher-export-") && name.endsWith(".pdf"));
-            if (files != null) for (File file : files) { try { file.delete(); } catch (Exception ignored) { } }
             finishCaptureState();
+        }
+    }
+
+    private void restoreCaptureLayout() {
+        Runnable restore = restoreWebViewAfterCapture;
+        restoreWebViewAfterCapture = null;
+        if (restore != null) {
+            try { restore.run(); } catch (Exception ignored) { }
         }
     }
 
@@ -444,11 +409,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private int cssPixelsToMils(double cssPixels) {
-        // 96 CSS px = 1 inch; Android PrintAttributes dimensions use mils (1/1000 inch).
-        return Math.max(1000, Math.min(250000, (int) Math.round(cssPixels * 1000.0 / 96.0)));
-    }
-
     private String ensureJpgFilename(String filename) {
         String name = safeFilename(filename);
         if (name.toLowerCase(Locale.ROOT).endsWith(".jpg")) return name;
@@ -485,34 +445,14 @@ public class MainActivity extends Activity {
     private void finishCaptureState() {
         runOnUiThread(() -> {
             captureInProgress = false;
+            exportGeneration++; // invalidate late callbacks and worker completions
             if (exportTimeoutRunnable != null) {
                 mainHandler.removeCallbacks(exportTimeoutRunnable);
                 exportTimeoutRunnable = null;
             }
+            restoreCaptureLayout();
             setExportBusy(false);
         });
-    }
-
-    private void finishAdapterOnce(PrintDocumentAdapter adapter, AtomicBoolean finished) {
-        if (finished.compareAndSet(false, true)) mainHandler.post(adapter::onFinish);
-    }
-
-    private void failExport(PrintDocumentAdapter adapter, AtomicBoolean adapterFinished,
-                            File pdfFile, String message) {
-        mainHandler.post(() -> {
-            finishAdapterOnce(adapter, adapterFinished);
-            try { if (pdfFile.exists()) pdfFile.delete(); } catch (Exception ignored) { }
-            if (!captureInProgress) return; // Ignore late duplicate callbacks after timeout.
-            showToast(message);
-            notifyVoucherCapture(false, message);
-            finishCaptureState();
-        });
-    }
-
-    private void closeQuietly(ParcelFileDescriptor descriptor) {
-        if (descriptor != null) {
-            try { descriptor.close(); } catch (Exception ignored) { }
-        }
     }
 
     private void showToast(String message) {
