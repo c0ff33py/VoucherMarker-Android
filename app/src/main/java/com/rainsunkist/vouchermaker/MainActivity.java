@@ -457,7 +457,6 @@ public class MainActivity extends Activity {
                 mainHandler.removeCallbacks(exportTimeoutRunnable);
                 exportTimeoutRunnable = null;
             }
-            restoreCaptureLayout();
             setExportBusy(false);
         });
     }
