@@ -51,6 +51,29 @@ jobs:
           gradle --version
           sdkmanager --list_installed
 
+      - name: Validate bundled app assets and JavaScript
+        run: |
+          test -s app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          test -s app/src/main/assets/index.html
+          test -s app/src/main/assets/assets/html-to-image-lite.js
+          cmp VoucherMaker-Offline.html app/src/main/assets/index.html
+          grep -q 'createPrintDocumentAdapter' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          grep -q 'PdfRenderer' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          ! grep -q 'webView.draw(canvas)' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          node --check app/src/main/assets/assets/html-to-image-lite.js
+          python3 - <<'PYJS'
+          import re
+          from pathlib import Path
+          html = Path('app/src/main/assets/index.html').read_text(encoding='utf-8')
+          blocks = re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>', html, re.I)
+          inline = [b for b in blocks if b.strip()]
+          if not inline:
+              raise SystemExit('No inline app script found')
+          for i, block in enumerate(inline):
+              Path(f'/tmp/voucher-inline-{i}.js').write_text(block, encoding='utf-8')
+          PYJS
+          for file in /tmp/voucher-inline-*.js; do node --check "$file"; done
+
       - name: Build APK
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 

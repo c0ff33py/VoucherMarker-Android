@@ -459,35 +459,35 @@ $('lg').onchange=e=>{
   img.src=url;e.target.value='';
 };
 
-/* ---------- Android-native voucher screenshot (avoids tainted HTML canvas) ---------- */
+/* ---------- Android native full-page voucher export ---------- */
 function capturePaperWithAndroid(filename){
   return new Promise((resolve,reject)=>{
-    if(!window.AndroidBridge || typeof AndroidBridge.captureVoucher !== 'function'){
-      reject(new Error('Android native JPG renderer မရနိုင်ပါ'));
-      return;
+    if(!window.AndroidBridge||typeof AndroidBridge.captureVoucher!=='function'){
+      reject(new Error('Android native JPG renderer မရနိုင်ပါ'));return;
     }
     const paper=$('paper');
-    const width=Math.max(paper.offsetWidth,paper.scrollWidth);
-    const height=Math.max(paper.offsetHeight,paper.scrollHeight);
-    const viewportWidth=Math.max(1,window.innerWidth||document.documentElement.clientWidth);
-    const viewportHeight=Math.max(1,window.innerHeight||document.documentElement.clientHeight);
-    const scale=Math.min(1,(viewportWidth-16)/width,(viewportHeight-16)/height);
     const oldX=window.scrollX,oldY=window.scrollY;
+    const width=Math.ceil(Math.max(paper.offsetWidth,paper.scrollWidth,paper.getBoundingClientRect().width));
+    if(width<100||width>3000){reject(new Error('Voucher အကျယ် မမှန်ပါ: '+width));return;}
     const style=document.createElement('style');
-    style.id='__nativeVoucherCaptureStyle';
-    style.textContent=`
-      html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#fff!important}
+    style.id='__nativeVoucherPrintStyle';
+    const makeCss=height=>`
+      @page{size:${width}px ${height}px;margin:0}
+      html,body{margin:0!important;padding:0!important;width:${width}px!important;min-width:${width}px!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}
       body.__nativeVoucherCapture>*:not(.wrap){display:none!important}
-      body.__nativeVoucherCapture .wrap{display:block!important;position:fixed!important;left:0!important;top:0!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;margin:0!important;padding:0!important;overflow:visible!important}
-      body.__nativeVoucherCapture #paper{display:block!important;position:relative!important;left:0!important;top:0!important;width:${width}px!important;min-width:${width}px!important;margin:0!important;transform:scale(${scale})!important;transform-origin:top left!important}
+      body.__nativeVoucherCapture .wrap{display:block!important;position:static!important;left:auto!important;top:auto!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+      body.__nativeVoucherCapture #paper{display:block!important;position:static!important;left:auto!important;top:auto!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;height:auto!important;min-height:0!important;margin:0!important;transform:none!important;overflow:visible!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      body.__nativeVoucherCapture #paper *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      body.__nativeVoucherCapture #paper .cal,body.__nativeVoucherCapture #paper .del{display:none!important}
+      body.__nativeVoucherCapture .wrap{break-inside:avoid!important;page-break-inside:avoid!important}
     `;
+    style.textContent=makeCss(Math.ceil(Math.max(paper.offsetHeight,paper.scrollHeight,100)));
     document.head.appendChild(style);
     document.body.classList.add('__nativeVoucherCapture');
     window.scrollTo(0,0);
     let finished=false;
     const cleanup=()=>{
-      if(finished)return;
-      finished=true;
+      if(finished)return;finished=true;
       if(window.__nativeVoucherCaptureTimer)clearTimeout(window.__nativeVoucherCaptureTimer);
       delete window.__nativeVoucherCaptureTimer;
       delete window.__nativeVoucherCaptureResult;
@@ -501,23 +501,27 @@ function capturePaperWithAndroid(filename){
       else reject(new Error(message||'Android မှ JPG သိမ်းမရပါ'));
     };
     window.__nativeVoucherCaptureTimer=setTimeout(()=>{
-      cleanup();
-      reject(new Error('JPG ဖန်တီးရန် အချိန်ကုန်သွားပါသည်။ ထပ်စမ်းကြည့်ပါ'));
-    },30000);
-    const ready=async()=>{
+      cleanup();reject(new Error('Voucher တစ်မျက်နှာလုံးကို Render လုပ်ရန် အချိန်ကျော်သွားပါသည်။ ထပ်စမ်းမီ စာရင်းအတန်းအရေအတွက်ကို စစ်ပါ'));
+    },90000);
+    const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    (async()=>{
       try{
         if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-        await Promise.all(Array.from(paper.querySelectorAll('img')).map(img=>{
-          if(img.complete)return Promise.resolve();
-          return new Promise(resolveImage=>{img.onload=resolveImage;img.onerror=resolveImage});
+        const images=Array.from(paper.querySelectorAll('img'));
+        await Promise.all(images.map(async img=>{
+          if(!img.complete)await new Promise(done=>{img.onload=done;img.onerror=done});
+          if(img.decode){try{await img.decode()}catch(e){}}
         }));
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{
-          const rect=paper.getBoundingClientRect();
-          AndroidBridge.captureVoucher(filename,rect.left,rect.top,rect.width,rect.height,viewportWidth);
-        }));
+        await nextPaint();
+        let finalHeight=Math.ceil(Math.max(paper.offsetHeight,paper.scrollHeight,paper.getBoundingClientRect().height));
+        if(finalHeight<100||finalHeight>20000)throw new Error('Voucher အမြင့် မမှန်ပါ: '+finalHeight);
+        style.textContent=makeCss(finalHeight);
+        await nextPaint();
+        // Measure again after print CSS has been applied, then request one native full-page PDF.
+        finalHeight=Math.ceil(Math.max(paper.offsetHeight,paper.scrollHeight,paper.getBoundingClientRect().height));
+        AndroidBridge.captureVoucher(filename,width,finalHeight);
       }catch(err){cleanup();reject(err)}
-    };
-    ready();
+    })();
   });
 }
 
@@ -567,7 +571,8 @@ async function exportJpg(){
   finally{exporting=false;if(btn)btn.disabled=false}
 }
 async function exportJpgRun(){
-  if(!window.htmlToImage&&typeof html2canvas==='undefined'&&!(window.AndroidBridge&&typeof AndroidBridge.captureVoucher==='function')){
+  const hasNativeExporter=!!(window.AndroidBridge&&typeof AndroidBridge.captureVoucher==='function');
+  if(!hasNativeExporter&&!window.htmlToImage&&typeof html2canvas==='undefined'){
     alert('JPG library မရပါ။');return;
   }
   hideDD();if(document.activeElement)document.activeElement.blur();
@@ -589,9 +594,9 @@ async function exportJpgRun(){
   let exported=false;
   try{
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    if(window.AndroidBridge&&typeof AndroidBridge.captureVoucher==='function'){
-      // Android: let the native WebView render directly to a Bitmap and save JPEG.
-      // Do not create or export an HTML canvas here; that avoids WebView canvas tainting.
+    if(hasNativeExporter){
+      // Android: render the full voucher to a one-page native PDF, then rasterize to JPEG.
+      // This avoids viewport screenshots, scroll timing and HTML Canvas export restrictions.
       await capturePaperWithAndroid(filename);
       exported=true;
     }else{
@@ -615,7 +620,7 @@ async function exportJpgRun(){
     items:filled.map(tr=>(mode==='d'?cell(tr,'k')+' | ':'')+cell(tr,'d')+' | '+cell(tr,'q')+' x '+cell(tr,'p')).join(' ; ')};
   const K=KEY(),ok=store.set(K.h,H().filter(x=>x.no!==no).concat(rec))&&store.set(K.l,Math.max(+store.get(K.l,0)||0,+no));
   lastExp=no;renderHist();
-  if(!(window.AndroidBridge&&typeof AndroidBridge.captureVoucher==='function'))toast(ok?'Invoice '+no+' မှတ်ပြီးပါပြီ':'မှတ်တမ်းသိမ်းမရပါ — နံပါတ်ကို ကိုယ်တိုင်မှတ်ထားပါ');
+  if(!hasNativeExporter)toast(ok?'Invoice '+no+' မှတ်ပြီးပါပြီ':'မှတ်တမ်းသိမ်းမရပါ — နံပါတ်ကို ကိုယ်တိုင်မှတ်ထားပါ');
 }
 
 /* ---------- init ---------- */
