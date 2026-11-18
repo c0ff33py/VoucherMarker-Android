@@ -275,16 +275,18 @@ public class MainActivity extends Activity {
 
         final int sourceWidth = picture.getWidth();
         final int sourceHeight = picture.getHeight();
-        final double expectedRatio = expectedCssWidth / expectedCssHeight;
-        final double actualRatio = (double) sourceWidth / (double) sourceHeight;
-        final double ratioError = Math.abs(actualRatio - expectedRatio) / expectedRatio;
 
-        // Fail safely rather than saving another viewport-only or truncated image.
-        if (ratioError > 0.12) {
-            String message = "Full-page စစ်ဆေးမှု မအောင်မြင်ပါ။ Capture " +
+        // capturePicture() can include unused WebView viewport space below a short
+        // voucher. Use the measured CSS dimensions to crop exactly the voucher area.
+        final double sourceScale = (double) sourceWidth / expectedCssWidth;
+        final int cropHeight = (int) Math.ceil(expectedCssHeight * sourceScale);
+
+        if (!Double.isFinite(sourceScale) || sourceScale <= 0 ||
+                cropHeight < 100 || cropHeight > sourceHeight) {
+            String message = "Voucher အမြင့်ကို Capture ထဲမှာ မတွေ့ပါ။ Capture " +
                     sourceWidth + "×" + sourceHeight + " / Voucher " +
                     Math.round(expectedCssWidth) + "×" + Math.round(expectedCssHeight) +
-                    " ဖြစ်နေပါတယ်။ မပြည့်စုံတဲ့ JPG ကို မသိမ်းထားပါ";
+                    " / Crop " + cropHeight + "px ဖြစ်နေပါတယ်။ မပြည့်စုံတဲ့ JPG ကို မသိမ်းထားပါ";
             showToast(message);
             notifyVoucherCapture(false, message);
             finishCaptureState();
@@ -293,7 +295,7 @@ public class MainActivity extends Activity {
 
         try {
             exportExecutor.execute(() -> renderPictureAndSaveJpg(
-                    generation, picture, sourceWidth, sourceHeight, filename));
+                    generation, picture, sourceWidth, cropHeight, filename));
         } catch (Exception e) {
             String message = "JPG worker မစနိုင်ပါ: " + readableError(e);
             showToast(message);
@@ -303,26 +305,26 @@ public class MainActivity extends Activity {
     }
 
     private void renderPictureAndSaveJpg(int generation, Picture picture,
-                                         int sourceWidth, int sourceHeight, String filename) {
+                                         int sourceWidth, int cropHeight, String filename) {
         Bitmap output = null;
         try {
             if (!isCaptureCurrent(generation)) return;
 
-            double scaleBySide = (double) MAX_EXPORT_SIDE_PX / Math.max(sourceWidth, sourceHeight);
+            double scaleBySide = (double) MAX_EXPORT_SIDE_PX / Math.max(sourceWidth, cropHeight);
             double scaleByPixels = Math.sqrt((double) MAX_EXPORT_PIXELS /
-                    ((double) sourceWidth * (double) sourceHeight));
+                    ((double) sourceWidth * (double) cropHeight));
             double outputScale = Math.min(3.0, Math.min(scaleBySide, scaleByPixels));
             if (outputScale <= 0 || !Double.isFinite(outputScale)) {
                 throw new IllegalStateException("JPG အရွယ်အစား တွက်ချက်မရပါ");
             }
 
             int outputWidth = Math.max(1, (int) Math.round(sourceWidth * outputScale));
-            int outputHeight = Math.max(1, (int) Math.round(sourceHeight * outputScale));
+            int outputHeight = Math.max(1, (int) Math.round(cropHeight * outputScale));
             output = Bitmap.createBitmap(outputWidth, outputHeight, Bitmap.Config.RGB_565);
             Canvas canvas = new Canvas(output);
             canvas.drawColor(Color.WHITE);
-            canvas.scale(outputWidth / (float) sourceWidth, outputHeight / (float) sourceHeight);
-            // Draw the Picture object, which represents the full WebView document.
+            canvas.scale(outputScale, outputScale);
+            // Bitmap bounds clip off unused viewport space while retaining all voucher rows.
             picture.draw(canvas);
 
             if (!isCaptureCurrent(generation)) return;

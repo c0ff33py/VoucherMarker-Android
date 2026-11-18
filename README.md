@@ -1,4 +1,4 @@
-# Voucher Maker Android — Stable Export Fix 1.0.4
+# Voucher Maker Android — Stable Export Fix 1.0.5
 
 Offline Android Voucher Maker built from the original HTML app, hosted in Android WebView.
 
@@ -15,19 +15,13 @@ Offline Android Voucher Maker built from the original HTML app, hosted in Androi
 - Eight theme presets and custom color picker
 - Offline bundled HTML and JavaScript assets
 
-## JPG Export 1.0.4 — full-document Picture capture
+## JPG Export 1.0.5 — crop to the measured voucher bounds
 
-The previous 1.0.3 implementation resized the WebView view and called `WebView.draw(Canvas)`. On some WebView/device combinations that still rendered only the visible viewport. It is removed.
+Version 1.0.4 incorrectly compared the captured WebView Picture's aspect ratio with the voucher element. On short vouchers, the Picture can include unused viewport area below the voucher, so its ratio differs even though the voucher itself was captured.
 
-Version 1.0.4 uses Android's `WebView.capturePicture()`. Android's API documentation describes this Picture as containing the **entire HTML document**, not only the currently visible area. The app:
-1. Waits until the JavaScript capture layout has applied and WebView visual state is ready.
-2. Captures the full-document `Picture` on the WebView UI thread.
-3. Checks the captured Picture aspect ratio against the complete voucher dimensions reported by JavaScript. If it looks like a viewport/truncated capture, it rejects the output instead of silently saving a partial JPG.
-4. Draws the immutable Picture to a bounded-size bitmap on a worker thread and saves one JPEG file.
-5. Uses a single-export lock, timeout, generation token, bounded pixel count, and temporary memory cleanup.
+Version 1.0.5 removes that invalid aspect-ratio rejection. It calculates the captured-pixel scale from Picture width / voucher CSS width, calculates the crop height from the measured voucher CSS height, and draws the Picture into a bitmap whose bounds end at that measured voucher height. This removes unused viewport area below short vouchers while retaining all rows. It rejects the export if the measured voucher bounds extend beyond the captured Picture rather than saving a partial file.
 
-`capturePicture()` is deprecated by Android since API 19, but its API documentation explicitly guarantees a snapshot of the whole displayed document. It is used here because full-document export is the app's required feature. It must be drawn to a bitmap-backed Canvas. The HTML Canvas `toBlob()` and viewport-only `WebView.draw(canvas)` paths are not used for native Android export.
-
+The export remains a single JPEG with bounded dimensions, pixel count, timeout and export lock.
 
 ## Build via GitHub Actions
 
@@ -42,7 +36,7 @@ The workflow uses a GitHub-hosted Ubuntu runner, Java 17, Android SDK 35, Androi
 ## Install and update
 
 - App ID remains `com.rainsunkist.vouchermaker`.
-- `versionCode` is 3 and `versionName` is 1.0.4.
+- `versionCode` is 3 and `versionName` is 1.0.5.
 - Before updating/uninstalling, export the in-app JSON backup. LocalStorage is app-private and can be lost when uninstalling or clearing app data.
 - If Android reports a signature conflict, the new APK was signed with a different key. Backup first, uninstall the previous app, then install the new APK and restore the JSON backup.
 

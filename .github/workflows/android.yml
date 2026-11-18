@@ -59,6 +59,9 @@ jobs:
           cmp VoucherMaker-Offline.html app/src/main/assets/index.html
           grep -q 'capturePicture' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           grep -q 'picture.draw(canvas)' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          grep -q 'final int cropHeight' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          grep -q 'expectedCssHeight \* sourceScale' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
+          ! grep -q 'ratioError' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           ! grep -q 'restoreCaptureLayout()' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           ! grep -q 'webView.draw(canvas)' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           ! grep -q 'new PrintDocumentAdapter.LayoutResultCallback' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
