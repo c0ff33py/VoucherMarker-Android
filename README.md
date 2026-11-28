@@ -1,13 +1,31 @@
 # Voucher Maker Android — မြန်မာအသုံးပြုနည်း + English Guide
 
-**လက်ရှိ Version:** 1.0.5  
-**Version Code:** 6  
+**လက်ရှိ Version:** 1.0.6  
+**Version Code:** 7  
 **Application ID:** \`com.rainsunkist.vouchermaker\`  
 **အသုံးပြုရန်:** Android 8.0 (API 26) နှင့်အထက်
 
 Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်းများ ပြုလုပ်ရန် အသုံးပြုနိုင်သော Offline Android App ဖြစ်သည်။ Customer / Product / Dealer စာရင်းများ၊ Invoice မှတ်တမ်း၊ JPG ထုတ်ခြင်း၊ CSV ထုတ်ခြင်း၊ JSON Backup / Restore နှင့် Interface အရောင်ပြောင်းခြင်းတို့ ပါဝင်သည်။
 
 > **အရေးကြီး:** App ကို ဖယ်ရှားခြင်း (Uninstall) သို့မဟုတ် App Data ရှင်းခြင်းမလုပ်မီ \`စာရင်းစီမံ → Backup သိမ်းမယ်\` ကို အရင်လုပ်ပါ။ Backup မရှိပါက ဖုန်းထဲတွင် သိမ်းထားသောစာရင်းများ ပျောက်ဆုံးနိုင်သည်။
+
+## Version 1.0.6 — အသစ်ပြင်ဆင်ချက်များ / Latest Changes
+
+### မြန်မာလို
+
+1. **ဝယ်သူ ဘောက်ချာ** ကို ရွေးလိုက်သည့်အခါ အနည်းဆုံး ပစ္စည်းအတန်း ၃ တန်း အလိုအလျောက် ထည့်ပေးသည်။
+2. **ဒိုင်စာရင်း** ကို ရွေးလိုက်သည့်အခါ အနည်းဆုံး ပစ္စည်းအတန်း ၁၀ တန်း အလိုအလျောက် ထည့်ပေးသည်။
+3. ဒိုင်စာရင်း၏ **Customer ကော်လံ** ကို 96px မှ 132px သို့ ချဲ့ထားသည်။ Customer အမည်ရှည်များ ပိုဆံ့စေရန် ဖြစ်သည်။
+4. Mode ပြောင်းသည့်အခါ ရှိပြီးသားအတန်းများနှင့် ဖြည့်ထားသောအချက်အလက်များကို မဖျက်ပါ။ လိုအပ်သော အနည်းဆုံးအရေအတွက်အထိသာ အလွတ်အတန်း ထပ်ထည့်ပေးသည်။
+5. **အသစ်ပြန်စ** လုပ်သည့်အခါလည်း လက်ရှိ Mode အလိုက် အနည်းဆုံးအတန်းများကို ပြန်ထည့်ပေးသည်။
+
+### English
+
+1. Customer Voucher mode automatically ensures at least 3 item rows.
+2. Dealer List mode automatically ensures at least 10 item rows.
+3. The Dealer List Customer column is widened from 96px to 132px to fit longer names better.
+4. Switching modes does not delete existing rows or entered data; it only adds blank rows when needed.
+5. Starting a new voucher restores the minimum row count for the currently selected mode.
 
 ---
 

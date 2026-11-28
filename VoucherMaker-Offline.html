@@ -28,6 +28,8 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
 .wrap{overflow-x:auto;max-width:760px}
 #paper:not(.dealer) .kc{display:none}
 #paper.dealer{width:720px}
+/* ဒိုင်စာရင်းမှာ Customer အမည်ရှည်တွေ ပိုဆံ့စေရန် ကော်လံကို 96px မှ 132px ချဲ့ထားသည်။ */
+#paper.dealer col.kc{width:132px!important}
 #paper.dealer .thx{visibility:hidden}
 .alt.on{background:var(--m);color:#fff}
 [contenteditable]{outline:0}
@@ -239,6 +241,9 @@ const listFor=k=>k==='c'||k==='k'?store.get('vc',[]):k==='d'?store.get('vd',[]):
 })();
 function setMode(m){
   mode=m==='d'?'d':'c';store.set('mode',mode);
+  // Mode အလိုက် လိုအပ်သော အနည်းဆုံးအတန်းများကို အလိုအလျောက်ဖြည့်ပါ။
+  // ရှိပြီးသားအတန်း/အချက်အလက်များကို မဖျက်ဘဲ လိုသလောက်သာ ထပ်ထည့်သည်။
+  ensureModeRows();
   $('paper').classList.toggle('dealer',mode==='d');
   $('mc').classList.toggle('on',mode==='c');$('md').classList.toggle('on',mode==='d');
   lastExp=null;$('inv').textContent=nextFree();hideDD();
@@ -255,6 +260,11 @@ const ROW='<td class="n"></td><td class="k kc"><div contenteditable></div></td><
 function addRow(focus){
   const tr=document.createElement('tr');tr.innerHTML=ROW;rows.appendChild(tr);calc();
   if(focus)C(tr,mode==='d'?'k':'d').focus();
+}
+// ဝယ်သူဘောက်ချာတွင် အနည်းဆုံး ၃ တန်း၊ ဒိုင်စာရင်းတွင် အနည်းဆုံး ၁၀ တန်းထားရန်။
+function ensureModeRows(){
+  const minimum=mode==='d'?10:3;
+  while(rows.children.length<minimum)addRow(false);
 }
 rows.addEventListener('input',calc);
 rows.addEventListener('click',e=>{
@@ -277,7 +287,7 @@ $('nst').addEventListener('input',calc);
 const today=()=>new Date().toLocaleDateString('en-GB');
 function clearAll(){
   if(!confirm('အားလုံးရှင်းပြီး အသစ်စမလား?'))return;
-  rows.innerHTML='';addRow();
+  rows.innerHTML='';ensureModeRows();
   ['name','adv','nst','cphone'].forEach(i=>$(i).textContent='');
   $('date').textContent=today();lastExp=null;$('inv').textContent=nextFree();calc();
 }
@@ -627,7 +637,6 @@ async function exportJpgRun(){
 const lg=store.get('logo','');if(lg)$('logo').src=lg;
 setThemeColor(store.get('themeColor','#8b1a1a'));
 $('date').textContent=today();
-addRow();
 setMode(mode);
 { // gentle reminder if there is data but no recent backup (data is stored only in this browser)
   const used=store.get('vh',[]).length+store.get('vhd',[]).length>0,last=+store.get('lastBackup',0)||0;
