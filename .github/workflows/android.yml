@@ -60,7 +60,7 @@ jobs:
           grep -q 'const minimum=mode.*10:3' app/src/main/assets/index.html
           grep -q 'ensureModeRows();' app/src/main/assets/index.html
           grep -q 'width:132px!important' app/src/main/assets/index.html
-          grep -q 'အနည်းဆုံး ၃ တန်း' README.md
+          grep -q 'အနည်းဆုံး ပစ္စည်းအတန်း ၃ တန်း' README.md
           grep -q 'capturePicture' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           grep -q 'picture.draw(canvas)' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           grep -q 'final int cropHeight' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
