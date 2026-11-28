@@ -1,53 +1,350 @@
-# Voucher Maker Android — Stable Export Fix 1.0.5
+# Voucher Maker Android — မြန်မာအသုံးပြုနည်း + English Guide
 
-Offline Android Voucher Maker built from the original HTML app, hosted in Android WebView.
+**လက်ရှိ Version:** 1.0.5  
+**Version Code:** 6  
+**Application ID:** \`com.rainsunkist.vouchermaker\`  
+**အသုံးပြုရန်:** Android 8.0 (API 26) နှင့်အထက်
 
-## Main features retained
+Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်းများ ပြုလုပ်ရန် အသုံးပြုနိုင်သော Offline Android App ဖြစ်သည်။ Customer / Product / Dealer စာရင်းများ၊ Invoice မှတ်တမ်း၊ JPG ထုတ်ခြင်း၊ CSV ထုတ်ခြင်း၊ JSON Backup / Restore နှင့် Interface အရောင်ပြောင်းခြင်းတို့ ပါဝင်သည်။
 
-- Customer voucher and dealer list modes
-- Customer, product and dealer management
-- Invoice number and invoice history
-- Quantity expressions and automatic amount/balance calculations
-- JPG export
-- CSV export
-- JSON backup and restore
-- Logo selection
-- Eight theme presets and custom color picker
-- Offline bundled HTML and JavaScript assets
+> **အရေးကြီး:** App ကို ဖယ်ရှားခြင်း (Uninstall) သို့မဟုတ် App Data ရှင်းခြင်းမလုပ်မီ \`စာရင်းစီမံ → Backup သိမ်းမယ်\` ကို အရင်လုပ်ပါ။ Backup မရှိပါက ဖုန်းထဲတွင် သိမ်းထားသောစာရင်းများ ပျောက်ဆုံးနိုင်သည်။
 
-## JPG Export 1.0.5 — crop to the measured voucher bounds
+---
 
-Version 1.0.4 incorrectly compared the captured WebView Picture's aspect ratio with the voucher element. On short vouchers, the Picture can include unused viewport area below the voucher, so its ratio differs even though the voucher itself was captured.
+# အပိုင်း (၁) — မြန်မာလို အသုံးပြုနည်း
 
-Version 1.0.5 removes that invalid aspect-ratio rejection. It calculates the captured-pixel scale from Picture width / voucher CSS width, calculates the crop height from the measured voucher CSS height, and draws the Picture into a bitmap whose bounds end at that measured voucher height. This removes unused viewport area below short vouchers while retaining all rows. It rejects the export if the measured voucher bounds extend beyond the captured Picture rather than saving a partial file.
+## 1. App ကို Install လုပ်နည်း
 
-The export remains a single JPEG with bounded dimensions, pixel count, timeout and export lock.
+GitHub Private Repository မှ APK ရယူရန် -
 
-## Build via GitHub Actions
+1. Repository ထဲက **Actions** ကို ဖွင့်ပါ။
+2. အောင်မြင်ပြီးသော **Build Voucher Maker Android APK** run တစ်ခုကို ရွေးပါ။
+3. စာမျက်နှာအောက်ပိုင်းရှိ **Artifacts** ကိုရှာပါ။
+4. \`VoucherMaker-Android-APK\` ကို Download လုပ်ပါ။
+5. Download ရလာသော ZIP ဖိုင်ကို Extract လုပ်ပါ။
+6. အထဲက \`app-debug.apk\` ကို နှိပ်ပြီး Android ဖုန်းမှာ Install လုပ်ပါ။
+7. Android က ခွင့်ပြုချက်တောင်းလျှင် ယခုအသုံးပြုနေသော Browser သို့မဟုတ် File Manager မှ App Install လုပ်ခွင့်ပေးပါ။
 
-1. Extract this ZIP.
-2. Upload the *contents* of the extracted folder to the root of your Private GitHub repository. Keep the `.github` folder.
-3. Ensure Actions are enabled in Repository → Settings → Actions → General.
-4. Push to `main` or run `Build Voucher Maker Android APK` manually.
-5. Download the `VoucherMaker-Android-APK` artifact.
+APK ကို GitHub Actions မှ 14 ရက်ကြာ သိမ်းထားသည်။ ရက်ကျော်သွားပါက Artifact အဟောင်းကို Download မရတော့နိုင်ပါ။
 
-The workflow uses a GitHub-hosted Ubuntu runner, Java 17, Android SDK 35, Android Gradle Plugin 8.7.3 and Gradle 8.9.
+## 2. ပင်မမျက်နှာပြင်ရှိ ခလုတ်များ
 
-## Install and update
+| ခလုတ် | အသုံးပြုပုံ |
+|---|---|
+| **ဝယ်သူ ဘောက်ချာ** | ပစ္စည်းရောင်းချသည့်အခါ ဝယ်သူအတွက် ဘောက်ချာပြုလုပ်ရန် |
+| **ဒိုင်စာရင်း** | ဒိုင်/ကုန်ပေးသူနှင့် သက်ဆိုင်သော စာရင်းပြုလုပ်ရန် |
+| **+ အတန်းထည့်** | ဘောက်ချာထဲတွင် ပစ္စည်းတစ်ကြောင်း ထပ်ထည့်ရန် |
+| **JPG ထုတ်မယ်** | လက်ရှိဘောက်ချာကို JPG ပုံဖိုင်အဖြစ် သိမ်းရန် |
+| **အသစ်ပြန်စ** | လက်ရှိဖြည့်ထားသော ဘောက်ချာကို ရှင်းပြီး အသစ်စရန် |
+| **စာရင်းစီမံ** | Customer၊ Product၊ Dealer စာရင်းများ ထည့်/ပြင်ရန်၊ Backup / Restore လုပ်ရန် |
+| **မှတ်တမ်း** | ထုတ်ပြီးသော Invoice မှတ်တမ်းများ ကြည့်ရန်၊ CSV ထုတ်ရန် |
+| **အရောင်ပြောင်း** | App Interface အရောင် ရွေးချယ်ရန် |
+| **Logo ရွေးမယ်** | ကိုယ့်လုပ်ငန်း Logo ပုံ ထည့်ရန် |
 
-- App ID remains `com.rainsunkist.vouchermaker`.
-- `versionCode` is 3 and `versionName` is 1.0.5.
-- Before updating/uninstalling, export the in-app JSON backup. LocalStorage is app-private and can be lost when uninstalling or clearing app data.
-- If Android reports a signature conflict, the new APK was signed with a different key. Backup first, uninstall the previous app, then install the new APK and restore the JSON backup.
+## 3. ဘောက်ချာအသစ် ပြုလုပ်နည်း
 
-## Output location
+1. အပေါ်ဘက်ရှိ **ဝယ်သူ ဘောက်ချာ** ကို ရွေးပါ။
+2. ဘောက်ချာထဲက လုပ်ငန်းအမည်၊ လိပ်စာ/ဖော်ပြချက်၊ ဖုန်းနံပါတ်နှင့် ငွေလက်ခံအကောင့်အချက်အလက်များကို နှိပ်ပြီး ပြင်နိုင်သည်။
+3. **Name** နေရာတွင် ဝယ်သူအမည် ရိုက်ထည့်ပါ။ Customer စာရင်းထဲတွင် ရှိပြီးသားဆိုလျှင် အကြံပြုစာရင်းမှ ရွေးနိုင်သည်။
+4. Date ကို ကိုယ်တိုင်ပြင်နိုင်သလို ပြက္ခဒိန်ခလုတ်ကို နှိပ်ပြီးလည်း ရွေးနိုင်သည်။
+5. ဖုန်းနံပါတ်ကို ဖြည့်ပါ။ Customer စာရင်းထဲက အမည်ရွေးလျှင် သိမ်းထားသော ဖုန်းနံပါတ်ရှိပါက အလိုအလျောက် ဖြည့်ပေးသည်။
+6. ပစ္စည်းအတန်းထဲတွင် အောက်ပါအချက်အလက်များ ဖြည့်ပါ။
 
-On Android 10 and later:
+| ကော်လံ | ဖြည့်ရမည့်အချက် |
+|---|---|
+| **Customer** | ဒိုင်စာရင်း Mode တွင် သုံးသော အမျိုးအစား/Customer အမည် |
+| **Description** | ပစ္စည်းအမည် သို့မဟုတ် ဖော်ပြချက် |
+| **Qty** | အရေအတွက်၊ အလေးချိန် သို့မဟုတ် ပမာဏ |
+| **Price** | တစ်ယူနစ်စျေးနှုန်း |
+| **Amount** | Qty × Price ကို အလိုအလျောက်တွက်ပေးသည် |
 
-`Downloads/Voucher Maker/`
+ဝယ်သူဘောက်ချာ Mode တွင် Customer ကော်လံကို မပြပါ။ ဒိုင်စာရင်း Mode တွင် Customer ကော်လံကို ပြထားသည်။
 
-Older Android versions save under the app-specific Downloads folder.
+### ပစ္စည်းအတန်းများ ထည့်ခြင်း / ဖျက်ခြင်း
 
-## Important test notes
+- **+ အတန်းထည့်** ကို နှိပ်လျှင် အတန်းအသစ်တစ်ကြောင်း ထည့်ပေးသည်။
+- မလိုသောအတန်း၏ ညာဘက်ရှိ **×** ကို နှိပ်လျှင် ထိုအတန်းကို ဖျက်နိုင်သည်။
+- လိုအပ်သလောက် အတန်းများ ထည့်နိုင်သည်။
+- Qty နှင့် Price ပြောင်းလဲသည့်အခါ Amount နှင့် စုစုပေါင်းကို အလိုအလျောက် ပြန်တွက်ပေးသည်။
+- Qty နေရာတွင် \`40+50\` သို့မဟုတ် \`30x2\` ကဲ့သို့ ရိုးရိုးတွက်ချက်မှုများလည်း ထည့်နိုင်သည်။
 
-This source package has been statically checked, but the PDF print-to-JPEG flow must still be exercised on a real Android device/WebView. Test with one short voucher, a voucher with many rows, both customer and dealer modes, a Myanmar Unicode name, a logo, and every theme. Confirm that the first JPG attempt contains the complete voucher and that the dimensions are sensible. If a device's WebView print implementation paginates unexpectedly, the app now stitches the returned PDF pages vertically into one JPEG and reports errors explicitly.
+### စုစုပေါင်းနှင့် ကျန်ငွေ
+
+- **စုစုပေါင်း** — ပစ္စည်းအားလုံး၏ Amount များ ပေါင်းလဒ်။
+- **ယခင်ကျန်ငွေ** — ယခင်က ကျန်ရှိနေသော ငွေကို ဖြည့်ရန်။
+- **NSTမှ ပေးရန်ကျန်ငွေ** — NST ဘက်မှ ပေးရန်ကျန်သည့် ငွေကို ဖြည့်ရန်။
+- **ပေးရန်ကျန်ငွေ** — App က အလိုအလျောက်တွက်ပေးသည်။
+
+တွက်ချက်ပုံမှာ -
+
+\`ပေးရန်ကျန်ငွေ = စုစုပေါင်း + ယခင်ကျန်ငွေ − NST မှ ပေးရန်ကျန်ငွေ\`
+
+## 4. Customer / Product / Dealer စာရင်းများ ထည့်နည်း
+
+1. **စာရင်းစီမံ** ကို နှိပ်ပါ။
+2. လက်ရှိရွေးထားသော Mode ပေါ်မူတည်ပြီး စာရင်းထည့်ရန်နေရာများ ပြောင်းလဲမည်။
+3. စာရင်းတစ်ခုစီကို တစ်ကြောင်းစီ ရေးပါ။
+4. အချက်အလက်ထည့်ပြီး **သိမ်းမယ်** ကို နှိပ်ပါ။
+
+### ဝယ်သူ ဘောက်ချာ Mode မှာ
+
+- **Customer စာရင်း:** ဝယ်သူအမည်၊ ဖုန်းနံပါတ်
+- **ပစ္စည်းစာရင်း:** ပစ္စည်းအမည်၊ ရောင်းစျေး
+
+ဥပမာ -
+
+\`\`\`text
+ဦးမောင်မောင်, 09123456789
+ဒေါ်အေးအေး, 09987654321
+\`\`\`
+
+ပစ္စည်းစာရင်း ဥပမာ -
+
+\`\`\`text
+ဆန်းကစ်သီး, 7000
+ထောပတ်သီး, 3000
+\`\`\`
+
+### ဒိုင်စာရင်း Mode မှာ
+
+- **Customer စာရင်း:** ဝယ်သူဘောက်ချာ Mode နဲ့ မျှဝေသုံးသည်။
+- **ဒိုင်စာရင်း:** ဒိုင်အမည်၊ ဖုန်းနံပါတ်
+- **ပစ္စည်းစာရင်း:** ဒိုင်ဆီမှ ယူစျေး/ဝယ်စျေး
+
+ဒိုင်စာရင်း ဥပမာ -
+
+\`\`\`text
+ဒိုင်မောင်မောင်, 09123456789
+ဒိုင်အေးအေး, 09987654321
+\`\`\`
+
+ဒိုင်ဘက် ပစ္စည်းစျေး ဥပမာ -
+
+\`\`\`text
+ဆန်းကစ်သီး, 6500
+ထောပတ်သီး, 2800
+\`\`\`
+
+**သတိပြုရန်:** Customer စာရင်းကို ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်း Mode နှစ်ခုလုံးမှာ မျှဝေသုံးသည်။ ဝယ်သူဘောက်ချာ၏ Product ရောင်းစျေးနှင့် ဒိုင်စာရင်း၏ Product ယူစျေးကို သီးခြားသိမ်းထားသည်။
+
+စာရင်းသိမ်းပြီးနောက် ဘောက်ချာထဲရှိ Name သို့မဟုတ် Description နေရာတွင် စာရိုက်ပါက ကိုက်ညီသည့် စာရင်းများကို အကြံပြုပေးမည်။ အကြံပြုချက်ကို နှိပ်၍ ရွေးနိုင်သည်။
+
+## 5. JPG ဘောက်ချာပုံ ထုတ်နည်း
+
+1. ဘောက်ချာအချက်အလက်များ ပြည့်စုံအောင် ဖြည့်ပါ။
+2. မလိုအပ်သော အတန်းများကို ဖျက်ပါ သို့မဟုတ် အချက်အလက်မဖြည့်ထားပါနှင့်။
+3. **JPG ထုတ်မယ်** ကို တစ်ကြိမ်နှိပ်ပါ။
+4. ထုတ်ယူနေစဉ် ခဏစောင့်ပါ။ လုပ်ဆောင်နေချိန်တွင် ထပ်မနှိပ်ပါနှင့်။
+5. အောင်မြင်လျှင် သိမ်းပြီးကြောင်း Message ပေါ်လာမည်။
+
+JPG ကို Android 10 နှင့်အထက်တွင် -
+
+\`Downloads/Voucher Maker/\`
+
+ထဲသို့ သိမ်းပေးသည်။ Android အဟောင်းများတွင် App သီးသန့် Download Folder ထဲသို့ သိမ်းနိုင်သည်။
+
+### JPG ထုတ်ရာတွင် သိထားရန်
+
+- လက်ရှိ Version 1.0.5 သည် Android Native \`WebView.capturePicture()\` ဖြင့် ပုံဖမ်းပြီး Voucher ၏ တိုင်းတာထားသော အမြင့်အတိုင်း JPG ကို ဖြတ်တောက်သိမ်းဆည်းရန် ကြိုးစားသည်။
+- အရင် Version များတွင် တွေ့ခဲ့သော Canvas \`toBlob()\` CORS ပြဿနာကို Android Native Export လမ်းကြောင်းတွင် မသုံးတော့ပါ။
+- GitHub Actions Build အောင်မြင်ခြင်းသည် ဖုန်းတိုင်းတွင် JPG အပြည့်ထွက်ကြောင်း အတည်ပြုခြင်း မဟုတ်ပါ။ ဖုန်း၏ Android System WebView နှင့် စက်စွမ်းဆောင်ရည်ပေါ်မူတည်၍ စမ်းသပ်ရန် လိုအပ်သည်။
+- အထူးသဖြင့် ပစ္စည်း 1 မျိုး၊ 3 မျိုး၊ 5 မျိုး၊ 10 မျိုးနှင့် 20 မျိုးဖြင့် စမ်းသပ်ပါ။ JPG ထဲတွင် အပေါ်ပိုင်း၊ အောက်ပိုင်းနှင့် စုစုပေါင်းအပိုင်း အပြည့်ပါမပါ စစ်ဆေးပါ။
+- မပြည့်စုံသောပုံကို အောင်မြင်သည်ဟု မယူဆပါနှင့်။ Error ပေါ်လာလျှင် Error စာသားနှင့် Screenshot ကို သိမ်းထားပါ။
+
+## 6. Invoice မှတ်တမ်း ကြည့်နည်း
+
+1. **မှတ်တမ်း** ကို နှိပ်ပါ။
+2. လက်ရှိ Mode နှင့် သက်ဆိုင်သော Invoice မှတ်တမ်းကို ပြမည်။
+3. ဘောက်ချာ JPG ထုတ်ယူမှု အောင်မြင်ပြီးမှ သက်ဆိုင်ရာ Invoice ကို မှတ်တမ်းထဲ ထည့်သည်။
+4. မှတ်တမ်းထဲမှ CSV ဖိုင်ထုတ်ရန် **CSV သိမ်းမယ်** ကို နှိပ်ပါ။
+5. မှတ်တမ်းတစ်ခုကို ဖျက်လိုပါက ထိုအတန်းရှိ **×** ကို နှိပ်ပြီး အတည်ပြုပါ။
+
+ဖျက်လိုက်သော Invoice နံပါတ်ကို App က အလိုအလျောက် ပြန်မသုံးပါ။
+
+## 7. Interface အရောင်ပြောင်းနည်း
+
+1. **အရောင်ပြောင်း** ကို နှိပ်ပါ။
+2. အရောင်အဝိုင်း ၈ မျိုးထဲမှ ကြိုက်နှစ်သက်ရာကို ရွေးပါ။
+3. ကိုယ်ပိုင်အရောင် သတ်မှတ်လိုပါက **ကိုယ်တိုင်အရောင်ရွေးမယ်** ကို နှိပ်ပါ။
+4. ရွေးထားသောအရောင်ကို App က အလိုအလျောက် သိမ်းထားသည်။
+5. နောက်တစ်ကြိမ် App ဖွင့်သည့်အခါလည်း နောက်ဆုံးရွေးထားသောအရောင်ကို အသုံးပြုမည်။
+
+## 8. Logo ထည့်နည်း
+
+1. **Logo ရွေးမယ်** ကို နှိပ်ပါ။
+2. ဖုန်းထဲမှ Logo ပုံကို ရွေးပါ။
+3. Logo ကို ဘောက်ချာပေါ်တွင် ပြမည်။
+4. App ထဲတွင် Logo ကို သိမ်းထားပြီး နောက်တစ်ကြိမ် အသုံးပြုနိုင်သည်။
+
+Logo ပုံကို ရွေးပြီးနောက် ဘောက်ချာပေါ်တွင် ပုံအပြည့်ပေါ်မပေါ် စစ်ဆေးပါ။
+
+## 9. Backup သိမ်းနည်း
+
+စာရင်းများ မပျောက်စေရန် အချိန်မှန် Backup ယူထားပါ။
+
+1. **စာရင်းစီမံ** ကို နှိပ်ပါ။
+2. **Backup သိမ်းမယ်** ကို နှိပ်ပါ။
+3. JSON ဖိုင်ကို ဖုန်းထဲသိမ်းပါ။
+4. ဖိုင်ကို သီးခြားနေရာတစ်ခု၊ ဥပမာ Google Drive သို့မဟုတ် အခြားဖုန်းတစ်လုံးတွင် မိတ္တူထားရန် အကြံပြုသည်။
+
+Backup ထဲတွင် အောက်ပါအချက်အလက်များ ပါဝင်သည် -
+
+- Customer စာရင်း
+- Product ရောင်းစျေးနှင့် ယူစျေးစာရင်း
+- Dealer စာရင်း
+- ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်း Invoice မှတ်တမ်း
+- Invoice နံပါတ်ဆိုင်ရာ အချက်အလက်
+- Logo
+- Interface အရောင်
+
+## 10. Backup ပြန်ထည့်နည်း
+
+1. **စာရင်းစီမံ** ကို နှိပ်ပါ။
+2. **Backup ပြန်ထည့်** ကို နှိပ်ပါ။
+3. ယခင်သိမ်းထားသော \`.json\` Backup ဖိုင်ကို ရွေးပါ။
+4. App က အတည်ပြုရန် မေးလာလျှင် အချက်အလက်ကို စစ်ဆေးပြီးမှ ဆက်လုပ်ပါ။
+
+**Restore လုပ်သည့်အခါ သတိပြုရန်:**
+
+- Backup ထဲတွင် ပါသော Customer / Product / Dealer စာရင်း၊ Logo နှင့် Theme Color တို့သည် Backup မှ အချက်အလက်များဖြင့် အစားထိုးမည်။
+- ရှိပြီးသား Invoice History ကို Backup History နှင့် ပေါင်းထည့်မည်။ တူညီသော Invoice နံပါတ်ရှိလျှင် ထပ်မထည့်ပါ။
+- Restore မလုပ်မီ လက်ရှိစာရင်းကို Backup အသစ်တစ်ခု ထပ်သိမ်းထားခြင်းက ပိုလုံခြုံသည်။
+
+## 11. အသစ်ပြန်စ ခလုတ်ကို သုံးနည်း
+
+**အသစ်ပြန်စ** ကို နှိပ်ပါက အတည်ပြုချက် မေးမည်။ အတည်ပြုလျှင် လက်ရှိဘောက်ချာအတွင်းရှိ အတန်းများ၊ Name၊ Phone၊ ယခင်ကျန်ငွေ၊ NST မှ ပေးရန်ကျန်ငွေတို့ကို ရှင်းပြီး ဘောက်ချာအသစ် စတင်မည်။
+
+ဤခလုတ်သည် သိမ်းထားသော Customer / Product / Dealer စာရင်းများနှင့် Invoice History ကို ဖျက်ရန် မဟုတ်ပါ။
+
+## 12. Data သိမ်းဆည်းမှုနှင့် Offline အသုံးပြုမှု
+
+- Customer၊ Product၊ Dealer၊ Invoice History၊ Logo နှင့် Theme အချက်အလက်များကို ဖုန်းထဲရှိ App Storage တွင် သိမ်းထားသည်။
+- App ကို ပုံမှန်သုံးရန် အင်တာနက် မလိုအပ်ပါ။
+- App ကို Uninstall လုပ်ခြင်း သို့မဟုတ် Android Settings ထဲမှ App Data ရှင်းခြင်းကြောင့် Local Data ပျောက်နိုင်သည်။
+- ဖုန်းအသစ်သို့ ပြောင်းသုံးမည်ဆိုပါက ဖုန်းဟောင်းတွင် JSON Backup ယူပြီး ဖုန်းအသစ်တွင် Restore လုပ်ပါ။
+- App ထဲတွင် အလိုအလျောက် Cloud Sync မပါဝင်ပါ။ Backup ဖိုင်ကို ကိုယ်တိုင် သိမ်းဆည်းရန် လိုအပ်သည်။
+
+## 13. အဖြစ်များသော ပြဿနာများ
+
+| ပြဿနာ | စစ်ဆေးရန် / ဖြေရှင်းရန် |
+|---|---|
+| APK Install မရ | APK Download ပြည့်စုံမပြည့်စုံ စစ်ပါ။ Android Settings တွင် Browser/File Manager မှ Install လုပ်ခွင့်ကို စစ်ပါ။ |
+| Update လုပ်ရာတွင် Signature Conflict | JSON Backup ယူပါ။ App အဟောင်းကို Uninstall လုပ်ပြီး APK အသစ် Install လုပ်ပါ။ ထို့နောက် Backup Restore လုပ်ပါ။ |
+| JPG မထွက် | Error စာသားကို မှတ်ထားပါ။ Storage နေရာလွတ်ရှိမရှိ စစ်ပါ။ App နှင့် Android System WebView ကို Update ရနိုင်ပါက Update လုပ်ပြီး ပြန်စမ်းပါ။ |
+| JPG အပေါ်ပိုင်း/အောက်ပိုင်း မပြည့် | App Version၊ ပစ္စည်းအရေအတွက်နှင့် Export Error ကို Screenshot ရိုက်ထားပါ။ |
+| Backup ဖိုင် မဖွင့်နိုင် | Voucher Maker မှ ထုတ်ထားသော \`.json\` ဖိုင်မှန်မမှန် စစ်ပါ။ |
+| စာရင်းများ ပျောက် | App Data မရှင်းမီ Backup ယူထားခြင်း ရှိမရှိ စစ်ပါ။ Backup ရှိမှ Restore လုပ်နိုင်မည်။ |
+
+ပြဿနာတစ်ခုခု မဖြေရှင်းနိုင်ပါက App Version၊ ဖုန်း Model၊ Android Version နှင့် Error Screenshot ကို တွဲပို့ပါ။
+
+---
+
+# အပိုင်း (၂) — Developer / GitHub Actions အသုံးပြုနည်း
+
+## Repository
+
+Private Repository: \`c0ff33py/VoucherMarker-Android\`
+
+## GitHub Actions မှ APK Build လုပ်နည်း
+
+1. Repository ထဲသို့ Source Code Push လုပ်ပါ။
+2. GitHub ရှိ **Actions** Tab ကို ဖွင့်ပါ။
+3. **Build Voucher Maker Android APK** Workflow ကို ရွေးပါ။
+4. \`main\` Branch သို့ Push လုပ်လျှင် အလိုအလျောက် Build လုပ်မည်။ သို့မဟုတ် **Run workflow** ကို အသုံးပြုနိုင်သည်။
+5. Build အောင်မြင်လျှင် \`VoucherMaker-Android-APK\` Artifact ကို Download လုပ်ပါ။
+6. ZIP ကို Extract လုပ်ပြီး \`app-debug.apk\` ကို ရယူပါ။
+
+### Build Environment
+
+| Component | Version |
+|---|---|
+| GitHub Runner | Ubuntu |
+| Java | 17 |
+| Android SDK | API 35 |
+| Android Build Tools | 35.0.0 |
+| Android Gradle Plugin | 8.7.3 |
+| Gradle | 8.9 |
+| Minimum Android | API 26 (Android 8.0) |
+| Application ID | \`com.rainsunkist.vouchermaker\` |
+| Version Name | \`1.0.5\` |
+| Version Code | \`6\` |
+
+## Project Structure
+
+\`\`\`text
+.
+├── .github/
+│   └── workflows/
+│       └── android.yml
+├── app/
+│   ├── build.gradle
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── assets/
+│       │   ├── index.html
+│       │   └── assets/
+│       │       └── html-to-image-lite.js
+│       ├── java/com/rainsunkist/vouchermaker/
+│       │   └── MainActivity.java
+│       └── res/
+├── assets/
+├── VoucherMaker-Offline.html
+├── build.gradle
+├── settings.gradle
+└── README.md
+\`\`\`
+
+## Source of Truth
+
+Android App တွင် အသုံးပြုသော HTML သည် \`app/src/main/assets/index.html\` ဖြစ်သည်။ Root ရှိ \`VoucherMaker-Offline.html\` နှင့် တူညီစေရန် GitHub Actions က စစ်ဆေးပေးသည်။ HTML ပြင်ဆင်သည့်အခါ နှစ်ဖိုင်ကို တူညီအောင် Update လုပ်ပါ။
+
+JPG Native Export ကို \`app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java\` နှင့် HTML ထဲရှိ Android Bridge function များက ချိတ်ဆက်ထားသည်။ Export logic ပြင်ဆင်လျှင် Java နှင့် HTML နှစ်ဖက်စလုံးကို စမ်းသပ်ပါ။
+
+---
+
+# Part (3) — English Guide
+
+## Overview
+
+Voucher Maker is an offline Android app for customer vouchers and dealer records. It includes customer, product and dealer lists, invoice history, JPG export, CSV export, JSON backup/restore, logo selection and customizable interface colors.
+
+## Main actions
+
+- **Customer Voucher:** Create a sales voucher for a customer.
+- **Dealer List:** Create records for dealer/supplier transactions.
+- **+ Add Row:** Add a product row.
+- **Export JPG:** Save the current voucher as a JPEG image.
+- **Start New:** Clear the current voucher fields and rows. Saved lists and history remain.
+- **Manage Lists:** Add or edit customers, products and dealers; backup or restore data.
+- **History:** View saved invoice records and export the current mode's history as CSV.
+- **Change Color:** Select one of eight presets or choose a custom color.
+- **Choose Logo:** Select a logo image from the device.
+
+## Voucher workflow
+
+1. Select Customer Voucher or Dealer List mode.
+2. Enter the customer/dealer name, date and phone number.
+3. Add rows and fill in Description, Qty and Price.
+4. Amount and totals are calculated automatically.
+5. Fill in previous balance or NST payable amount when applicable.
+6. Press **Export JPG** once and wait for the success message.
+7. On Android 10 and later, JPG files are saved to \`Downloads/Voucher Maker/\`.
+
+## Manage lists
+
+In Customer Voucher mode, manage customer names/phone numbers and products/selling prices. In Dealer List mode, manage dealer names/phone numbers and products/purchase prices. Customer names are shared by both modes; selling-price and purchase-price product lists are separate.
+
+Use one item per line. For people, use \`Name, Phone\`. For products, use \`Product Name, Price\`.
+
+## Backup and restore
+
+Use **Manage Lists → Backup** to export a JSON file. It includes lists, invoice history, invoice counters, logo and theme color. Use **Restore** to load a previous JSON backup. Lists are replaced by backup values; invoice histories are merged without duplicate invoice numbers.
+
+## Data and privacy
+
+App data is stored locally on the Android device. There is no automatic cloud synchronization. Back up regularly, especially before uninstalling, clearing app data or moving to another phone.
+
+## JPG export testing
+
+Version 1.0.5 uses Android's native \`WebView.capturePicture()\` path and crops the captured Picture to the measured voucher height. A successful GitHub Actions build does not prove that every Android device/WebView produces a complete image. Test short and long vouchers on the target device, including both modes, Myanmar text, a logo and different themes.
+
