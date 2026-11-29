@@ -60,6 +60,11 @@ jobs:
           grep -q 'const minimum=mode.*10:3' app/src/main/assets/index.html
           grep -q 'ensureModeRows();' app/src/main/assets/index.html
           grep -q 'width:132px!important' app/src/main/assets/index.html
+          grep -q 'function buildAutoBatchFromDealerRows' app/src/main/assets/index.html
+          grep -q 'activeCustomer=explicitName' app/src/main/assets/index.html
+          grep -q 'function autoProductGroups' app/src/main/assets/index.html
+          grep -q 'function generateAutoBuyerVouchers' app/src/main/assets/index.html
+          grep -q 'data-auto-merge' app/src/main/assets/index.html
           grep -q 'အနည်းဆုံး ပစ္စည်းအတန်း ၃ တန်း' README.md
           grep -q 'capturePicture' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           grep -q 'picture.draw(canvas)' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java

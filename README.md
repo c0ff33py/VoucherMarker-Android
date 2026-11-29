@@ -1,13 +1,35 @@
 # Voucher Maker Android — မြန်မာအသုံးပြုနည်း + English Guide
 
-**လက်ရှိ Version:** 1.0.6  
-**Version Code:** 7  
+**လက်ရှိ Version:** 1.0.7  
+**Version Code:** 8  
 **Application ID:** \`com.rainsunkist.vouchermaker\`  
 **အသုံးပြုရန်:** Android 8.0 (API 26) နှင့်အထက်
 
 Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်းများ ပြုလုပ်ရန် အသုံးပြုနိုင်သော Offline Android App ဖြစ်သည်။ Customer / Product / Dealer စာရင်းများ၊ Invoice မှတ်တမ်း၊ JPG ထုတ်ခြင်း၊ CSV ထုတ်ခြင်း၊ JSON Backup / Restore နှင့် Interface အရောင်ပြောင်းခြင်းတို့ ပါဝင်သည်။
 
 > **အရေးကြီး:** App ကို ဖယ်ရှားခြင်း (Uninstall) သို့မဟုတ် App Data ရှင်းခြင်းမလုပ်မီ \`စာရင်းစီမံ → Backup သိမ်းမယ်\` ကို အရင်လုပ်ပါ။ Backup မရှိပါက ဖုန်းထဲတွင် သိမ်းထားသောစာရင်းများ ပျောက်ဆုံးနိုင်သည်။
+
+## Version 1.0.7 — ဝယ်သူဘောက်ချာ Auto Generate / Latest Changes
+
+### မြန်မာလို
+
+1. ဒိုင်စာရင်း Mode တွင် **ဝယ်သူစာရင်း Auto Generate** ခလုတ်အသစ် ထည့်ထားသည်။
+2. Customer အမည်ရေးပြီး နောက်တန်းများ၌ Customer ကွက်လပ်ထားပါက နောက်ဆုံးရေးထားသော အမည်ကို ဆက်ခံသတ်မှတ်သည်။ ပထမဆုံးပစ္စည်းအတန်းတွင် Customer အမည်မရှိပါက သတိပေးပြီး မခွဲထုတ်ပါ။
+3. Customer တစ်ယောက်ချင်းစီ၏ Product နှင့် Qty များကို Preview တွင် အုပ်စုခွဲပြသည်။
+4. Customer တစ်ယောက်တည်းအတွက် ပစ္စည်းအမည်တူအတန်းများကို မပေါင်းဘဲထားမလား၊ Qty ပေါင်းမလား ကိုယ်တိုင်ရွေးနိုင်သည်။ Default သည် မပေါင်းဘဲထားခြင်းဖြစ်သည်။
+5. Customer ရောင်းစျေးကို Product ရောင်းစျေးစာရင်းမှ အကြံပြုနိုင်သော်လည်း တစ်ယောက်ချင်းစီ စစ်ဆေးအတည်ပြုပြီးမှ ထုတ်မည်။
+6. ရောင်းစျေးမရှိခြင်း၊ Qty မမှန်ခြင်း သို့မဟုတ် အတည်ပြုချက်မရှိခြင်းရှိပါက သက်ဆိုင်ရာဘောက်ချာကို မထုတ်ပါ။
+7. အတည်ပြုထားသော Customer တစ်ယောက်ကို Invoice တစ်စောင်နှင့် JPG တစ်ပုံစီ ထုတ်မည်။ မပြီးသေးသော Batch ကို ပြန်ဖွင့်၍ ဆက်လုပ်နိုင်သည်။
+8. အောင်မြင်ပြီးသော Customer ကို ထပ်မထုတ်ပါ။ Customer အမည်နှင့် ဖုန်းကို Customer စာရင်းတွင် မရှိပါက ထည့်သိမ်းမည်။
+
+### English
+
+- Added offline customer voucher batch generation in Dealer mode.
+- Blank customer cells inherit the latest explicit customer name above.
+- Duplicate product lines can be merged or kept separate per customer.
+- Customer selling prices require explicit per-customer approval.
+- One invoice and one JPG are generated per approved customer.
+- Batch progress is persisted locally so incomplete batches can be resumed.
 
 ## Version 1.0.6 — အသစ်ပြင်ဆင်ချက်များ / Latest Changes
 
@@ -257,6 +279,58 @@ Backup ထဲတွင် အောက်ပါအချက်အလက်မျ
 
 ---
 
+## 14. ဒိုင်စာရင်းမှ ဝယ်သူဘောက်ချာများ အလိုအလျောက်ထုတ်နည်း (Version 1.0.7)
+
+ဒီလုပ်ဆောင်ချက်သည် Internet မလိုသော Offline Smart Agent ဖြစ်သည်။
+
+### အဆင့် ၁ — ဒိုင်စာရင်း ရေးပါ
+
+1. **ဒိုင်စာရင်း** Mode ကို ရွေးပါ။
+2. Customer ကော်လံတွင် Customer အမည်ကို ပထမဆုံးအတန်းတွင် ရေးပါ။
+3. အဲဒီ Customer ၏ နောက်အတန်းများတွင် Customer အမည်ကို ထပ်မရေးလည်းရသည်။ App သည် နောက်ဆုံးရေးထားသော Customer အမည်ကို အောက်အတန်းများသို့ ဆက်ခံသတ်မှတ်မည်။
+4. Customer အသစ်တစ်ယောက် စတင်သည့်အခါ အမည်အသစ်ရေးပါ။ အဲဒီအမည်ကို နောက်အတန်းများက ဆက်ခံမည်။
+5. ပစ္စည်းအမည်၊ Qty နှင့် ဒိုင်စျေးကို ဖြည့်ပါ။
+
+ဥပမာ -
+
+Customer: ဦးမောင် | ပစ္စည်း: ဆန်းကစ်သီး | Qty: 30
+Customer: (ကွက်လပ်) | ပစ္စည်း: ယာကွန်ဥ | Qty: 30
+Customer: (ကွက်လပ်) | ပစ္စည်း: ထောပတ်သီး | Qty: 10
+Customer: ဒေါ်အေး | ပစ္စည်း: ဆန်းကစ်သီး | Qty: 20
+
+ပထမသုံးကြောင်းကို ဦးမောင်၏စာရင်းအဖြစ်၊ နောက်တစ်ကြောင်းကို ဒေါ်အေး၏စာရင်းအဖြစ် ခွဲပေးမည်။ ပထမဆုံးပစ္စည်းအတန်းတွင် Customer အမည်မရှိပါက ဘယ်သူ့စာရင်းလဲ မသိနိုင်သောကြောင့် အမှားပြမည်။
+
+### အဆင့် ၂ — Auto Generate Preview ဖွင့်ပါ
+
+1. **ဝယ်သူစာရင်း Auto Generate** ကို နှိပ်ပါ။
+2. App က Customer အလိုက် အုပ်စုခွဲပြီး ပစ္စည်းအတန်းများကို ပြမည်။
+3. Customer အမည်၊ ဖုန်းနံပါတ်၊ ပစ္စည်းနှင့် Qty များကို စစ်ပါ။
+
+### အဆင့် ၃ — တူညီပစ္စည်းများကို ပေါင်း/မပေါင်း ရွေးပါ
+
+Customer တစ်ယောက်တည်းအတွက် ပစ္စည်းအမည်တူ အတန်းများရှိလျှင် အုပ်စုတစ်ခုချင်းစီအလိုက် ရွေးနိုင်သည်။
+
+- **မပေါင်းဘဲ အတန်းခွဲထားမယ်** — ဒိုင်စာရင်းထဲက မူရင်းအတန်းများကို သီးခြားထားမည်။ Default ဖြစ်သည်။
+- **Qty ပေါင်းပြီး တစ်ကြောင်းတည်းထားမယ်** — ပစ္စည်းအမည်နှင့် Qty ယူနစ်တူသော အတန်းများကို ပေါင်းမည်။
+- Qty ယူနစ်မတူခြင်း သို့မဟုတ် Qty မမှန်ခြင်းရှိပါက ပေါင်းခွင့်မပေးပါ။
+
+### အဆင့် ၄ — ရောင်းစျေး အတည်ပြုပါ
+
+- Customer Product ရောင်းစျေးစာရင်းထဲတွင် ရှိသောစျေးကို အကြံပြုတန်ဖိုးအဖြစ် ပြမည်။
+- မရှိပါက ရောင်းစျေးကွက်လပ်ဖြစ်မည်။ ကိုယ်တိုင်ဖြည့်ပါ။
+- ဒိုင်ဝယ်စျေးကို Customer ရောင်းစျေးအဖြစ် အလိုအလျောက် မကူးပါ။
+- Customer တစ်ယောက်ချင်းစီ၏ စျေးနှုန်းအားလုံးကို စစ်ပြီး အတည်ပြု Checkbox ကို နှိပ်ပါ။
+- စျေးပြင်လိုက်ပါက အတည်ပြုချက်ကို ပြန်ဖြုတ်မည်။ ပြန်စစ်ပြီးမှ ထပ်အတည်ပြုပါ။
+
+### အဆင့် ၅ — ဘောက်ချာအားလုံး ထုတ်ပါ
+
+1. Customer အားလုံး၏ အချက်အလက်နှင့် ရောင်းစျေးကို စစ်ဆေးအတည်ပြုပါ။
+2. **အတည်ပြုပြီး ဘောက်ချာအားလုံးထုတ်မယ်** ကို နှိပ်ပါ။
+3. အတည်ပြုချက် မေးလာလျှင် ဆက်လုပ်ပါ။
+4. Customer တစ်ယောက်ချင်းစီအတွက် Invoice အသစ်နှင့် JPG တစ်ပုံစီ ထုတ်မည်။
+5. Batch လုပ်ဆောင်နေစဉ် App ကို မပိတ်ပါနှင့်။
+6. မပြီးမီ App ပိတ်သွားပါက ပြန်ဖွင့်ပြီး ဒိုင်စာရင်း Mode → Auto Generate ကို နှိပ်ကာ မပြီးသေးသော Batch ကို ပြန်ဆက်နိုင်သည်။ အောင်မြင်ပြီးသား Customer များကို ကျော်သွားမည်။
+
 # အပိုင်း (၂) — Developer / GitHub Actions အသုံးပြုနည်း
 
 ## Repository
@@ -319,6 +393,17 @@ Android App တွင် အသုံးပြုသော HTML သည် \`app/
 JPG Native Export ကို \`app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java\` နှင့် HTML ထဲရှိ Android Bridge function များက ချိတ်ဆက်ထားသည်။ Export logic ပြင်ဆင်လျှင် Java နှင့် HTML နှစ်ဖက်စလုံးကို စမ်းသပ်ပါ။
 
 ---
+
+### Auto-generate customer vouchers from a dealer list (v1.0.7)
+
+1. Switch to **Dealer List** mode and enter customer names, products, quantities and dealer costs.
+2. A blank Customer cell inherits the latest explicit Customer name above it. Enter a new name to start the next customer's block.
+3. Press **Auto Generate Customer Vouchers** to group rows by customer.
+4. For duplicate product names, choose **keep separate** or **merge quantities** per customer/product group. The default is keep separate.
+5. Review each customer's phone number and selling price. A selling-price suggestion can come from the customer product price list; dealer cost is never copied as the customer selling price.
+6. Explicitly approve each customer's prices using that customer's approval checkbox.
+7. Generate all customer vouchers. Each approved customer receives one invoice and one JPG.
+8. Batch progress is saved locally. Completed customers are skipped when resuming an unfinished batch.
 
 # Part (3) — English Guide
 

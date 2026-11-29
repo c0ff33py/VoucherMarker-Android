@@ -69,6 +69,30 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
 #dd div{padding:8px 12px;cursor:pointer;border-bottom:1px solid #eee}
 #dd div.on{background:#f6e3e3}#dd small{color:#777;margin-left:8px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;display:none;z-index:10}
+
+.auto-customer{border:1px solid #ddd;border-radius:10px;padding:12px;margin:12px 0;background:#fff}
+.auto-customer h3{margin:0 0 8px;color:var(--m);font-size:16px}
+.auto-customer .auto-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.auto-customer label{font-weight:600}
+.auto-customer input[type=text],.auto-customer input[type=number],.auto-customer select{font:inherit;border:1px solid #bbb;border-radius:6px;padding:7px;max-width:100%;background:#fff;color:#222}
+.auto-customer .auto-phone{width:170px}
+.auto-item-group{border-top:1px solid #eee;padding:9px 0}
+.auto-item-group:first-child{border-top:0}
+.auto-item-title{font-weight:700;margin-bottom:5px}
+.auto-price-row{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;padding:6px 0}
+.auto-price-row small{display:block;color:#666;font-size:11px}
+.auto-price-row input{width:100%;min-width:0}
+.auto-merge-select{width:100%;margin:5px 0}
+.auto-approve{display:flex;gap:8px;align-items:flex-start;border-top:1px dashed #ccc;margin-top:9px;padding-top:10px}
+.auto-approve input{width:18px;height:18px;flex:none;margin-top:2px}
+.auto-warning{background:#fff4df;border:1px solid #e8c77e;color:#654500;border-radius:8px;padding:9px;margin:8px 0}
+.auto-status{font-size:12px;color:#555;margin-top:5px}
+.auto-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.auto-actions button{flex:1;min-width:145px}
+.auto-progress{background:#f2f6f3;border-radius:8px;padding:10px;margin:8px 0}
+.auto-done{color:#176b45;font-weight:700}
+.auto-failed{color:#b42318;font-weight:700}
+@media(max-width:420px){.auto-price-row{grid-template-columns:minmax(0,1fr) 112px}}
 @media(max-width:480px){body{padding:8px}.bar{gap:6px}.bar button,.bar .btn{font-size:12px;padding:8px 10px}.panel{padding:10px}}
 </style>
 </head>
@@ -81,6 +105,7 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
   <button class="alt" onclick="clearAll()">အသစ်ပြန်စ</button>
   <button class="alt" onclick="togglePanel('mgr')">စာရင်းစီမံ</button>
   <button class="alt" onclick="togglePanel('hist')">မှတ်တမ်း</button>
+  <button class="alt" id="autoGenerateBtn" style="display:none" onclick="openAutoGenerate()">ဝယ်သူစာရင်း Auto Generate</button>
   <button class="alt" onclick="togglePanel('themePanel')">အရောင်ပြောင်း</button>
   <label class="btn alt">Logo ရွေးမယ်<input type="file" accept="image/*" id="lg" hidden></label>
 </div>
@@ -122,6 +147,19 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
 <div class="panel" id="hist">
   <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b id="htitle">ထုတ်ပြီး Invoice မှတ်တမ်း</b><button class="alt" onclick="csv()">CSV သိမ်းမယ်</button></div>
   <div style="overflow-x:auto"><table id="ht"></table></div>
+</div>
+
+<div class="panel" id="autoPanel">
+  <b>ဝယ်သူဘောက်ချာ အလိုအလျောက် ပြုလုပ်ခြင်း</b>
+  <p style="margin:6px 0;color:#555">ဒိုင်စာရင်းထဲက Customer အလိုက် ခွဲပေးမယ်။ Customer အမည်ကွက်လပ်ဖြစ်တဲ့ အတန်းတွေကို အပေါ်ဆုံးနောက်ဆုံးရေးထားတဲ့ Customer အမည်နဲ့ ဆက်စပ်ပေးမယ်။ ရောင်းစျေးကို တစ်ယောက်ချင်းစီ စစ်ပြီး အတည်ပြုမှသာ ဘောက်ချာထုတ်မယ်။</p>
+  <div id="autoBatchSummary"></div>
+  <div id="autoBatchWarnings"></div>
+  <div id="autoBatchCustomers"></div>
+  <div id="autoBatchStatus"></div>
+  <div class="auto-actions">
+    <button id="autoGenerateAllBtn" onclick="generateAutoBuyerVouchers()">အတည်ပြုပြီး ဘောက်ချာအားလုံးထုတ်မယ်</button>
+    <button class="alt" onclick="closeAutoGenerate()">ပြန်သွားမယ်</button>
+  </div>
 </div>
 
 <div class="wrap"><div id="paper">
@@ -245,6 +283,8 @@ function setMode(m){
   // ရှိပြီးသားအတန်း/အချက်အလက်များကို မဖျက်ဘဲ လိုသလောက်သာ ထပ်ထည့်သည်။
   ensureModeRows();
   $('paper').classList.toggle('dealer',mode==='d');
+  $('autoGenerateBtn').style.display=mode==='d'?'':'none';
+  if(mode!=='d')$('autoPanel').style.display='none';
   $('mc').classList.toggle('on',mode==='c');$('md').classList.toggle('on',mode==='d');
   lastExp=null;$('inv').textContent=nextFree();hideDD();
   if($('hist').style.display==='block')renderHist();
@@ -379,7 +419,7 @@ function fillMgr(){
 }
 function togglePanel(id){
   const p=$(id),open=p.style.display!=='block';
-  ['mgr','hist','themePanel'].forEach(x=>$(x).style.display='none');
+  ['mgr','hist','themePanel','autoPanel'].forEach(x=>$(x).style.display='none');
   if(!open)return;
   p.style.display='block';
   if(id==='mgr')fillMgr();else renderHist();
@@ -580,16 +620,18 @@ async function exportJpg(){
   try{await exportJpgRun()}catch(err){alert('JPG မထုတ်နိုင်ပါ: '+err.message)}
   finally{exporting=false;if(btn)btn.disabled=false}
 }
-async function exportJpgRun(){
+async function exportJpgRun(options={}){
   const hasNativeExporter=!!(window.AndroidBridge&&typeof AndroidBridge.captureVoucher==='function');
   if(!hasNativeExporter&&!window.htmlToImage&&typeof html2canvas==='undefined'){
-    alert('JPG library မရပါ။');return;
+    if(!options.batch)alert('JPG library မရပါ။');
+    return false;
   }
   hideDD();if(document.activeElement)document.activeElement.blur();
   const trs=[...rows.children];
   const cell=(tr,c)=>C(tr,c).innerText.trim();
   const filled=trs.filter(tr=>(mode==='d'?['k','d','q','p']:['d','q','p']).some(c=>cell(tr,c)));
-  if(!filled.length&&!confirm('ပစ္စည်းစာရင်း မရှိသေးပါ။ ဆက်ထုတ်မလား?'))return;
+  if(!filled.length&&!options.batch&&!confirm('ပစ္စည်းစာရင်း မရှိသေးပါ။ ဆက်ထုတ်မလား?'))return false;
+  if(!filled.length&&options.batch)return false;
   let no=normNo($('inv').innerText)||String(nextFree());
   if(no!==lastExp&&H().some(x=>x.no===no)){
     const n=String(nextFree());alert('Invoice နံပါတ် '+no+' သုံးပြီးသားပါ။ '+n+' နဲ့ ထုတ်ပေးပါမယ်။');no=n;
@@ -619,11 +661,12 @@ async function exportJpgRun(){
       exported=true;
     }
   }catch(err){
-    alert('JPG မထုတ်နိုင်ပါ: '+(err&&err.message?err.message:String(err)));
+    const message='JPG မထုတ်နိုင်ပါ: '+(err&&err.message?err.message:String(err));
+    if(options.batch){window.lastBatchExportError=message}else{alert(message)}
   }finally{
     hidden.forEach(tr=>tr.style.display='');calc();
   }
-  if(!exported)return;
+  if(!exported)return false;
   const rec={no,name,phone:$('cphone').innerText.trim(),date:$('date').innerText.trim(),
     total:num($('total').innerText),prev:num($('adv').innerText),nst:num($('nst').innerText),bal:num($('bal').innerText),
     mode,
@@ -631,6 +674,248 @@ async function exportJpgRun(){
   const K=KEY(),ok=store.set(K.h,H().filter(x=>x.no!==no).concat(rec))&&store.set(K.l,Math.max(+store.get(K.l,0)||0,+no));
   lastExp=no;renderHist();
   if(!hasNativeExporter)toast(ok?'Invoice '+no+' မှတ်ပြီးပါပြီ':'မှတ်တမ်းသိမ်းမရပါ — နံပါတ်ကို ကိုယ်တိုင်မှတ်ထားပါ');
+  return true;
+}
+
+
+/* ---------- Offline Smart Agent: dealer rows -> customer vouchers ---------- */
+const AUTO_BATCH_KEY='autoBuyerBatchProgress';
+let autoBatch=null,autoBatchRunning=false;
+function autoNorm(value){return String(value||'').normalize('NFC').replace(/\s+/g,' ').trim().toLowerCase()}
+function autoProductGroups(customer,customerIndex){
+  const map=new Map();
+  customer.items.forEach(item=>{const key=autoNorm(item.product);if(!map.has(key))map.set(key,[]);map.get(key).push(item)});
+  let groupIndex=0;
+  return [...map.entries()].map(([productKey,items])=>{
+    const groupId='m_'+customerIndex+'_'+groupIndex++;
+    const units=new Set(items.map(x=>x.qtyUnit||''));
+    const canMerge=items.length>1&&units.size===1&&items.every(x=>Number.isFinite(x.qtyValue)&&x.qtyValue>0);
+    if(canMerge&&!Object.prototype.hasOwnProperty.call(autoBatch.mergeChoices,groupId))autoBatch.mergeChoices[groupId]=false;
+    const suggested=items[0].suggestedPrice||'';
+    if(canMerge&&autoBatch.prices['mp_'+groupId]===undefined)autoBatch.prices['mp_'+groupId]=suggested;
+    return {groupId,productKey,items,canMerge,suggested};
+  });
+}
+function autoOutputLines(customer,customerIndex){
+  const out=[];
+  autoProductGroups(customer,customerIndex).forEach(group=>{
+    if(group.canMerge&&autoBatch.mergeChoices[group.groupId]){
+      const first=group.items[0],qty=group.items.reduce((sum,x)=>sum+x.qtyValue,0);
+      out.push({product:first.product,qtyText:fmt(qty)+(first.qtyUnit?' '+first.qtyUnit:''),qtyValue:qty,priceKey:'mp_'+group.groupId});
+    }else group.items.forEach(item=>out.push({product:item.product,qtyText:item.qtyText,qtyValue:item.qtyValue,priceKey:item.priceKey}));
+  });
+  return out;
+}
+function buildAutoBatchFromDealerRows(){
+  const customers=[],byName=new Map(),errors=[];
+  let activeCustomer='';
+  const customerList=store.get('vc',[]),saleProducts=store.get('vp',[]);
+  let lineId=0;
+  [...rows.children].forEach((tr,index)=>{
+    const explicitName=C(tr,'k').innerText.trim();
+    const product=C(tr,'d').innerText.trim();
+    const qtyText=C(tr,'q').innerText.trim();
+    const dealerPrice=C(tr,'p').innerText.trim();
+    const hasLineData=!!(product||qtyText||dealerPrice);
+    // နာမည်အသစ်ရေးထားလျှင် Customer block အသစ်စမည်။ ကွက်လပ်ဆိုလျှင် ယခင်အမည် ဆက်ခံမည်။
+    if(explicitName)activeCustomer=explicitName;
+    if(!hasLineData)return;
+    if(!activeCustomer){errors.push('အတန်း '+(index+1)+': အရင်အတန်းမှာ Customer အမည်မရှိသဖြင့် ဘယ်ဝယ်သူ၏စာရင်းဖြစ်သည်ကို မသိနိုင်ပါ။');return}
+    if(!product){errors.push('အတန်း '+(index+1)+': ပစ္စည်းအမည် မဖြည့်ထားပါ။');return}
+    const parsed=qtyParse(qtyText);
+    if(parsed.val===null||parsed.val<=0){errors.push('အတန်း '+(index+1)+' ('+activeCustomer+'): Qty မမှန်ပါ။');return}
+    const customerKey=autoNorm(activeCustomer);
+    let customer=byName.get(customerKey);
+    if(!customer){
+      const matched=customerList.find(x=>autoNorm(x[0])===customerKey);
+      customer={key:customerKey,name:matched?matched[0]:activeCustomer,phone:matched&&matched[1]?matched[1]:'',items:[],approved:false,status:'pending',error:''};
+      byName.set(customerKey,customer);customers.push(customer);
+    }
+    const pkey=autoNorm(product);
+    const suggested=saleProducts.find(x=>autoNorm(x[0])===pkey);
+    const suggestedPrice=suggested&&suggested[1]!==undefined&&suggested[1]!==null
+      ?(Number(toLatin(String(suggested[1])).replace(/,/g,''))>0?toLatin(String(suggested[1])).replace(/,/g,''):''):'';
+    const itemKey='lp_'+lineId++;
+    customer.items.push({product,qtyText,qtyValue:parsed.val,qtyUnit:parsed.unit||'',dealerPrice,suggestedPrice,priceKey:itemKey,rowNumber:index+1,inheritedCustomer:!explicitName});
+  });
+  if(!customers.length&&!errors.length)errors.push('ဒိုင်စာရင်းထဲမှာ ခွဲထုတ်ရန် ပစ္စည်းစာရင်း မရှိသေးပါ။');
+  return {id:'batch_'+Date.now(),createdAt:new Date().toISOString(),date:$('date').innerText.trim()||today(),customers,errors,mergeChoices:{},prices:{}};
+}
+function persistAutoBatch(){if(autoBatch)store.set(AUTO_BATCH_KEY,autoBatch)}
+function renderAutoPriceRow(customerIndex,line,qtyLabel,dealerLabel){
+  const value=autoBatch.prices[line.priceKey]??'';
+  return '<div class="auto-price-row"><div><b>'+esc(line.product)+'</b><small>Qty: '+esc(qtyLabel)+' · ဒိုင်စျေး: '+esc(dealerLabel||'မဖြည့်ထား')+'</small></div>'+
+    '<div><label>ရောင်းစျေး</label><input type="number" min="0" step="0.01" inputmode="decimal" data-auto-price="'+esc(line.priceKey)+'" data-customer-index="'+customerIndex+'" value="'+esc(value)+'" placeholder="စျေးဖြည့်ပါ"></div></div>';
+}
+function renderAutoBatch(){
+  if(!autoBatch)return;
+  const pending=autoBatch.customers.filter(x=>x.status!=='done').length;
+  const completed=autoBatch.customers.length-pending;
+  $('autoBatchSummary').innerHTML='<div class="auto-progress"><b>တွေ့ရှိသော ဝယ်သူ '+autoBatch.customers.length+' ယောက်</b><br><small>ပြီးစီး: '+completed+' · ကျန်ရှိ: '+pending+'</small></div>';
+  $('autoBatchWarnings').innerHTML=autoBatch.errors.length
+    ?'<div class="auto-warning"><b>စစ်ဆေးရန်လိုသောအချက်များ</b><ul>'+autoBatch.errors.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>ဒိုင်စာရင်းထဲက အချက်အလက်ကို ပြင်ပြီး Auto Generate ကို ပြန်ဖွင့်ပါ။</div>':'';
+  $('autoBatchCustomers').innerHTML=autoBatch.customers.map((customer,ci)=>{
+    const groups=autoProductGroups(customer,ci);
+    const linesHtml=groups.map(group=>{
+      if(group.items.length>1&&group.canMerge){
+        const merged=!!autoBatch.mergeChoices[group.groupId];
+        const sourceLabel=group.items.map(x=>'အတန်း '+x.rowNumber+' ('+x.qtyText+')').join(' + ');
+        const control='<div class="auto-item-title">'+esc(group.items[0].product)+' — တူညီသောအတန်း '+group.items.length+' ခု</div>'+
+          '<select class="auto-merge-select" data-auto-merge="'+esc(group.groupId)+'" data-customer-index="'+ci+'">'+
+          '<option value="separate"'+(!merged?' selected':'')+'>မပေါင်းဘဲ အတန်းခွဲထားမယ်</option>'+
+          '<option value="merge"'+(merged?' selected':'')+'>Qty ပေါင်းပြီး တစ်ကြောင်းတည်းထားမယ်</option></select>';
+        if(merged){
+          const output=autoOutputLines(customer,ci).find(x=>x.priceKey==='mp_'+group.groupId);
+          const dealerLabel=group.items.map(x=>x.dealerPrice||'-').join(' + ');
+          return '<div class="auto-item-group">'+control+renderAutoPriceRow(ci,output,output.qtyText,dealerLabel)+'</div>';
+        }
+        return '<div class="auto-item-group">'+control+group.items.map(item=>renderAutoPriceRow(ci,{product:item.product,priceKey:item.priceKey},item.qtyText,item.dealerPrice)).join('')+
+          '<small>မူရင်းဒိုင်စာရင်း: '+esc(sourceLabel)+'</small></div>';
+      }
+      return '<div class="auto-item-group">'+group.items.map(item=>renderAutoPriceRow(ci,{product:item.product,priceKey:item.priceKey},item.qtyText,item.dealerPrice)).join('')+'</div>';
+    }).join('');
+    const status=customer.status==='done'?'<span class="auto-done">ဘောက်ချာထုတ်ပြီးပါပြီ</span>':
+      customer.status==='failed'?'<span class="auto-failed">မအောင်မြင်ပါ — ပြန်ထုတ်နိုင်သည်</span>':'<span class="auto-status">စျေးနှုန်းများကို စစ်ဆေးပြီး အတည်ပြုပါ</span>';
+    return '<div class="auto-customer" data-auto-customer="'+ci+'"><h3>'+esc(customer.name)+(customer.status==='done'?' ✓':'')+'</h3>'+
+      '<div class="auto-meta"><label>ဖုန်း</label><input class="auto-phone" type="text" data-auto-phone="'+ci+'" value="'+esc(customer.phone||'')+'" placeholder="ဖုန်းနံပါတ် (မဖြည့်လည်းရ)"></div>'+
+      linesHtml+
+      '<label class="auto-approve"><input type="checkbox" data-auto-approved="'+ci+'" '+(customer.approved?'checked':'')+' '+(customer.status==='done'?'disabled':'')+'>'+
+      '<span>ဒီဝယ်သူ၏ ပစ္စည်းနှင့် ရောင်းစျေးအားလုံးကို စစ်ဆေးပြီး အတည်ပြုသည်။<small class="auto-status">အတည်ပြုချက်မရှိလျှင် ဒီဝယ်သူ၏ ဘောက်ချာကို မထုတ်ပါ။</small></span></label><div>'+status+'</div></div>';
+  }).join('');
+  $('autoGenerateAllBtn').disabled=autoBatchRunning||autoBatch.errors.length>0||!autoBatch.customers.some(x=>x.status!=='done');
+  $('autoBatchStatus').textContent=autoBatchRunning?'ဘောက်ချာများ ထုတ်နေပါသည်။ App ကို မပိတ်ပါနှင့်။':'';
+}
+$('autoBatchCustomers').addEventListener('input',e=>{
+  if(!autoBatch)return;
+  const price=e.target.closest('[data-auto-price]');
+  if(price){
+    const key=price.dataset.autoPrice,ci=+price.dataset.customerIndex;
+    autoBatch.prices[key]=price.value;autoBatch.customers[ci].approved=false;
+    const box=$('autoBatchCustomers').querySelector('[data-auto-approved="'+ci+'"]');
+    if(box)box.checked=false;
+    persistAutoBatch();return;
+  }
+  const phone=e.target.closest('[data-auto-phone]');
+  if(phone){autoBatch.customers[+phone.dataset.autoPhone].phone=phone.value;persistAutoBatch()}
+});
+$('autoBatchCustomers').addEventListener('change',e=>{
+  if(!autoBatch)return;
+  const merge=e.target.closest('[data-auto-merge]');
+  if(merge){
+    const ci=+merge.dataset.customerIndex;
+    autoBatch.mergeChoices[merge.dataset.autoMerge]=merge.value==='merge';
+    autoBatch.customers[ci].approved=false;persistAutoBatch();renderAutoBatch();return;
+  }
+  const approval=e.target.closest('[data-auto-approved]');
+  if(approval){autoBatch.customers[+approval.dataset.autoApproved].approved=approval.checked;persistAutoBatch()}
+});
+function openAutoGenerate(){
+  if(mode!=='d'){alert('ဝယ်သူစာရင်း Auto Generate ကို ဒိုင်စာရင်း Mode မှာသာ အသုံးပြုနိုင်ပါတယ်။');return}
+  const saved=store.get(AUTO_BATCH_KEY,null);
+  if(saved&&Array.isArray(saved.customers)&&saved.customers.some(x=>x.status!=='done')){
+    if(confirm('မပြီးသေးသော Auto Generate Batch ရှိပါတယ်။ အဲဒီစာရင်းကို ပြန်ဆက်လုပ်မလား? Cancel နှိပ်လျှင် ဒိုင်စာရင်းအသစ်ကနေ ပြန်ခွဲမယ်။'))autoBatch=saved;
+    else autoBatch=buildAutoBatchFromDealerRows();
+  }else autoBatch=buildAutoBatchFromDealerRows();
+  if(!autoBatch.customers.length||autoBatch.errors.length){
+    alert(autoBatch.errors.join('\n')||'ခွဲထုတ်ရန် ဝယ်သူစာရင်း မရှိပါ။');return;
+  }
+  ['mgr','hist','themePanel'].forEach(x=>$(x).style.display='none');
+  $('autoPanel').style.display='block';renderAutoBatch();
+  $('autoPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeAutoGenerate(){
+  if(autoBatchRunning){alert('ဘောက်ချာထုတ်နေဆဲဖြစ်ပါတယ်။ ခဏစောင့်ပေးပါ။');return}
+  $('autoPanel').style.display='none';
+}
+function collectApprovedAutoLines(customer,ci){
+  return autoOutputLines(customer,ci).map(line=>{
+    const priceText=String(autoBatch.prices[line.priceKey]??'').trim();
+    return {...line,salePrice:num(priceText),salePriceText:priceText};
+  });
+}
+function validateAutoBatch(){
+  const problems=[];
+  autoBatch.customers.forEach((customer,ci)=>{
+    if(customer.status==='done')return;
+    if(!customer.approved)problems.push(customer.name+': စျေးနှုန်းစစ်ဆေးပြီး အတည်ပြု Checkbox ကို မနှိပ်ရသေးပါ။');
+    collectApprovedAutoLines(customer,ci).forEach(line=>{
+      if(!line.salePriceText||!Number.isFinite(line.salePrice)||line.salePrice<=0)problems.push(customer.name+' / '+line.product+': Customer ရောင်းစျေး မဖြည့်ရသေးပါ။');
+      if(!Number.isFinite(line.qtyValue)||line.qtyValue<=0)problems.push(customer.name+' / '+line.product+': Qty မမှန်ပါ။');
+    });
+  });
+  return problems;
+}
+function snapshotVoucherForm(){
+  return {
+    mode,
+    rows:[...rows.children].map(tr=>({k:C(tr,'k').innerText,d:C(tr,'d').innerText,q:C(tr,'q').innerText,p:C(tr,'p').innerText})),
+    name:$('name').innerText,date:$('date').innerText,phone:$('cphone').innerText,
+    adv:$('adv').innerText,nst:$('nst').innerText,inv:$('inv').innerText,lastExp
+  };
+}
+function restoreVoucherForm(snapshot){
+  rows.innerHTML='';
+  snapshot.rows.forEach(data=>{
+    addRow(false);const tr=rows.lastElementChild;
+    C(tr,'k').textContent=data.k;C(tr,'d').textContent=data.d;C(tr,'q').textContent=data.q;C(tr,'p').textContent=data.p;
+  });
+  setMode(snapshot.mode);
+  $('name').textContent=snapshot.name;$('date').textContent=snapshot.date;$('cphone').textContent=snapshot.phone;
+  $('adv').textContent=snapshot.adv;$('nst').textContent=snapshot.nst;$('inv').textContent=snapshot.inv;
+  lastExp=snapshot.lastExp;calc();
+}
+function loadAutoCustomerIntoVoucher(customer,customerIndex){
+  setMode('c');
+  const invoiceLines=collectApprovedAutoLines(customer,customerIndex);
+  rows.innerHTML='';
+  for(let i=0;i<Math.max(3,invoiceLines.length);i++)addRow(false);
+  invoiceLines.forEach((line,i)=>{
+    const tr=rows.children[i];
+    C(tr,'d').textContent=line.product;C(tr,'q').textContent=line.qtyText;C(tr,'p').textContent=fmt(line.salePrice);
+  });
+  $('name').textContent=customer.name;$('cphone').textContent=customer.phone||'';
+  $('date').textContent=autoBatch.date||today();$('adv').textContent='';$('nst').textContent='';
+  $('inv').textContent=String(nextFree());lastExp=null;calc();
+}
+function saveGeneratedCustomerRecord(customer){
+  const list=store.get('vc',[]),key=autoNorm(customer.name);
+  const index=list.findIndex(x=>autoNorm(x[0])===key);
+  if(index<0)list.push([customer.name,customer.phone||'']);
+  else if(customer.phone)list[index]=[list[index][0],customer.phone];
+  store.set('vc',list);
+}
+async function generateAutoBuyerVouchers(){
+  if(autoBatchRunning||!autoBatch)return;
+  const problems=validateAutoBatch();
+  if(problems.length){alert('အောက်ပါအချက်တွေကို အရင်ပြင်ပါ။\n\n'+problems.join('\n'));return}
+  const pending=autoBatch.customers.filter(x=>x.status!=='done');
+  if(!pending.length){alert('ဒီ Batch ထဲက ဘောက်ချာအားလုံး ထုတ်ပြီးပါပြီ။');return}
+  if(!confirm('အတည်ပြုထားသော ဝယ်သူ '+pending.length+' ယောက်အတွက် Invoice နှင့် JPG တစ်စောင်စီ ထုတ်မလား?'))return;
+  const snapshot=snapshotVoucherForm(),results={success:0,failed:[]};
+  autoBatchRunning=true;persistAutoBatch();renderAutoBatch();
+  try{
+    setMode('c');
+    for(let i=0;i<autoBatch.customers.length;i++){
+      const customer=autoBatch.customers[i];
+      if(customer.status==='done')continue;
+      window.lastBatchExportError='';
+      loadAutoCustomerIntoVoucher(customer,i);
+      $('autoBatchStatus').textContent='ထုတ်နေသည်: '+customer.name+' ('+(i+1)+'/'+autoBatch.customers.length+')';
+      const ok=await exportJpgRun({batch:true});
+      if(ok){customer.status='done';customer.error='';saveGeneratedCustomerRecord(customer);results.success++}
+      else{customer.status='failed';customer.error=window.lastBatchExportError||'JPG Export မအောင်မြင်ပါ';results.failed.push(customer.name+': '+customer.error)}
+      persistAutoBatch();renderAutoBatch();
+      if(autoBatchRunning)$('autoBatchStatus').textContent='ထုတ်နေသည်: '+customer.name+' ('+(i+1)+'/'+autoBatch.customers.length+')';
+    }
+  }catch(error){
+    results.failed.push('Batch ပြဿနာ: '+String(error&&error.message||error));
+  }finally{
+    restoreVoucherForm(snapshot);autoBatchRunning=false;
+  }
+  const allDone=autoBatch.customers.every(x=>x.status==='done');
+  if(allDone)try{localStorage.removeItem(AUTO_BATCH_KEY)}catch(e){}
+  renderAutoBatch();
+  alert('ပြီးစီး: '+results.success+' စောင်\nမအောင်မြင်: '+results.failed.length+' စောင်'+(results.failed.length?'\n\n'+results.failed.join('\n'):''));
 }
 
 /* ---------- init ---------- */
