@@ -263,7 +263,7 @@ function qtyParse(txt){
 const qtyVal=txt=>{const q=qtyParse(txt);return q.val!==null?q.val:num(txt)};
 
 /* ---------- invoice numbers & history ---------- */
-let mode=store.get('mode','c')==='d'?'d':'c';   // c = customer voucher, d = dealer (ဒိုင်) list
+let mode=(store.get('mode','c')==='d'||!!store.get('autoBuyerBatchProgress',null))?'d':'c';   // c = customer voucher, d = dealer (ဒိုင်) list
 const KEY=()=>mode==='d'?{h:'vhd',l:'lastNod',base:0}:{h:'vh',l:'lastNo',base:1013};
 const H=()=>store.get(KEY().h,[]).map(x=>({...x,no:String(x.no)}));
 function nextFree(){const k=KEY();return Math.max(k.base,+store.get(k.l,0)||0,...H().map(x=>+normNo(x.no)||0))+1}
@@ -284,7 +284,7 @@ function setMode(m){
   ensureModeRows();
   $('paper').classList.toggle('dealer',mode==='d');
   $('autoGenerateBtn').style.display=mode==='d'?'':'none';
-  if(mode!=='d')$('autoPanel').style.display='none';
+  if(mode!=='d'&&!autoBatchRunning)$('autoPanel').style.display='none';
   $('mc').classList.toggle('on',mode==='c');$('md').classList.toggle('on',mode==='d');
   lastExp=null;$('inv').textContent=nextFree();hideDD();
   if($('hist').style.display==='block')renderHist();
@@ -670,6 +670,7 @@ async function exportJpgRun(options={}){
   const rec={no,name,phone:$('cphone').innerText.trim(),date:$('date').innerText.trim(),
     total:num($('total').innerText),prev:num($('adv').innerText),nst:num($('nst').innerText),bal:num($('bal').innerText),
     mode,
+    batchId:options.batchId||'',batchCustomerKey:options.batchCustomerKey||'',
     items:filled.map(tr=>(mode==='d'?cell(tr,'k')+' | ':'')+cell(tr,'d')+' | '+cell(tr,'q')+' x '+cell(tr,'p')).join(' ; ')};
   const K=KEY(),ok=store.set(K.h,H().filter(x=>x.no!==no).concat(rec))&&store.set(K.l,Math.max(+store.get(K.l,0)||0,+no));
   lastExp=no;renderHist();
@@ -740,6 +741,12 @@ function buildAutoBatchFromDealerRows(){
   });
   if(!customers.length&&!errors.length)errors.push('ဒိုင်စာရင်းထဲမှာ ခွဲထုတ်ရန် ပစ္စည်းစာရင်း မရှိသေးပါ။');
   return {id:'batch_'+Date.now(),createdAt:new Date().toISOString(),date:$('date').innerText.trim()||today(),customers,errors,mergeChoices:{},prices:{}};
+}
+function initializeAutoPriceSuggestions(){
+  if(!autoBatch)return;
+  autoBatch.customers.forEach(customer=>customer.items.forEach(item=>{
+    if(autoBatch.prices[item.priceKey]===undefined)autoBatch.prices[item.priceKey]=item.suggestedPrice||'';
+  }));
 }
 function persistAutoBatch(){if(autoBatch)store.set(AUTO_BATCH_KEY,autoBatch)}
 function renderAutoPriceRow(customerIndex,line,qtyLabel,dealerLabel){
@@ -816,6 +823,7 @@ function openAutoGenerate(){
     if(confirm('မပြီးသေးသော Auto Generate Batch ရှိပါတယ်။ အဲဒီစာရင်းကို ပြန်ဆက်လုပ်မလား? Cancel နှိပ်လျှင် ဒိုင်စာရင်းအသစ်ကနေ ပြန်ခွဲမယ်။'))autoBatch=saved;
     else autoBatch=buildAutoBatchFromDealerRows();
   }else autoBatch=buildAutoBatchFromDealerRows();
+  initializeAutoPriceSuggestions();
   if(!autoBatch.customers.length||autoBatch.errors.length){
     alert(autoBatch.errors.join('\n')||'ခွဲထုတ်ရန် ဝယ်သူစာရင်း မရှိပါ။');return;
   }
@@ -844,6 +852,9 @@ function validateAutoBatch(){
     });
   });
   return problems;
+}
+function autoBatchInvoiceAlreadySaved(customer){
+  return store.get('vh',[]).some(x=>x.batchId===autoBatch.id&&x.batchCustomerKey===customer.key);
 }
 function snapshotVoucherForm(){
   return {
@@ -898,10 +909,13 @@ async function generateAutoBuyerVouchers(){
     for(let i=0;i<autoBatch.customers.length;i++){
       const customer=autoBatch.customers[i];
       if(customer.status==='done')continue;
+      if(autoBatchInvoiceAlreadySaved(customer)){
+        customer.status='done';customer.error='';persistAutoBatch();results.success++;renderAutoBatch();continue;
+      }
       window.lastBatchExportError='';
       loadAutoCustomerIntoVoucher(customer,i);
       $('autoBatchStatus').textContent='ထုတ်နေသည်: '+customer.name+' ('+(i+1)+'/'+autoBatch.customers.length+')';
-      const ok=await exportJpgRun({batch:true});
+      const ok=await exportJpgRun({batch:true,batchId:autoBatch.id,batchCustomerKey:customer.key});
       if(ok){customer.status='done';customer.error='';saveGeneratedCustomerRecord(customer);results.success++}
       else{customer.status='failed';customer.error=window.lastBatchExportError||'JPG Export မအောင်မြင်ပါ';results.failed.push(customer.name+': '+customer.error)}
       persistAutoBatch();renderAutoBatch();
