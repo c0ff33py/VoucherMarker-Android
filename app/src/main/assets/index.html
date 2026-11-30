@@ -277,12 +277,19 @@ const listFor=k=>k==='c'||k==='k'?store.get('vc',[]):k==='d'?store.get('vd',[]):
   o.forEach(x=>{if(!have.has(x[0]))v.push(x)});
   if(store.set('vc',v))try{localStorage.removeItem('vcd')}catch(e){}
 })();
+let dealerDraftRows=null;
 function setMode(m,preserveRows=false){
   const previousMode=mode;
   mode=m==='d'?'d':'c';store.set('mode',mode);
   // Manual dealer-to-customer switch starts a clean 3-row voucher.
   // Auto Generate and snapshot restoration preserve their temporary rows.
-  if(previousMode==='d'&&mode==='c'&&!preserveRows)rows.innerHTML='';
+  if(previousMode==='d'&&mode==='c'&&!preserveRows){
+    dealerDraftRows=[...rows.children].map(tr=>({k:C(tr,'k').innerText,d:C(tr,'d').innerText,q:C(tr,'q').innerText,p:C(tr,'p').innerText}));
+    rows.innerHTML='';
+  }else if(previousMode==='c'&&mode==='d'&&!preserveRows&&dealerDraftRows){
+    rows.innerHTML='';
+    dealerDraftRows.forEach(data=>{addRow(false);const tr=rows.lastElementChild;C(tr,'k').textContent=data.k;C(tr,'d').textContent=data.d;C(tr,'q').textContent=data.q;C(tr,'p').textContent=data.p;});
+  }
   ensureModeRows();
   $('paper').classList.toggle('dealer',mode==='d');
   $('autoGenerateBtn').style.display=mode==='d'?'':'none';
@@ -481,7 +488,7 @@ $('rs').onchange=e=>{
     if(errors.length){alert('အချက်အလက်အချို့ကို Restore မလုပ်နိုင်ပါ: '+errors.join(', '));return}
     const lg=store.get('logo','');if(lg)$('logo').src=lg;
     setThemeColor(store.get('themeColor','#8b1a1a'));
-    lastExp=null;setMode(mode,true);fillMgr();renderHist();toast('Backup ပြန်ထည့်ပြီးပါပြီ');
+    lastExp=null;mode=store.get('mode',mode)==='d'?'d':'c';setMode(mode,true);fillMgr();renderHist();toast('Backup ပြန်ထည့်ပြီးပါပြီ');
   };
   rd.readAsText(f);
 };
