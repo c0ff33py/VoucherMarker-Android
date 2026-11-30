@@ -277,10 +277,12 @@ const listFor=k=>k==='c'||k==='k'?store.get('vc',[]):k==='d'?store.get('vd',[]):
   o.forEach(x=>{if(!have.has(x[0]))v.push(x)});
   if(store.set('vc',v))try{localStorage.removeItem('vcd')}catch(e){}
 })();
-function setMode(m){
+function setMode(m,preserveRows=false){
+  const previousMode=mode;
   mode=m==='d'?'d':'c';store.set('mode',mode);
-  // Mode အလိုက် လိုအပ်သော အနည်းဆုံးအတန်းများကို အလိုအလျောက်ဖြည့်ပါ။
-  // ရှိပြီးသားအတန်း/အချက်အလက်များကို မဖျက်ဘဲ လိုသလောက်သာ ထပ်ထည့်သည်။
+  // Manual dealer-to-customer switch starts a clean 3-row voucher.
+  // Auto Generate and snapshot restoration preserve their temporary rows.
+  if(previousMode==='d'&&mode==='c'&&!preserveRows)rows.innerHTML='';
   ensureModeRows();
   $('paper').classList.toggle('dealer',mode==='d');
   $('autoGenerateBtn').style.display=mode==='d'?'':'none';
@@ -425,22 +427,32 @@ function togglePanel(id){
   if(id==='mgr')fillMgr();else renderHist();
 }
 const lines=t=>t.split('\n').map(l=>l.trim()).filter(Boolean);
-function saveMgr(){
+function saveMgrData(){
   const nameTel=l=>{const i=l.search(/[,，]/);return i<0?[l,'']:[l.slice(0,i).trim(),l.slice(i+1).trim()]};
   const c=lines($('tc').value).map(nameTel);
   const p=lines($('tp').value).map(l=>{const m=l.match(/^(.*?)\s*[,，]\s*([0-9၀-၉][0-9၀-၉,.]*)$/);return m?[m[1].trim(),toLatin(m[2]).replace(/,/g,'')]:[l,'']});
   const ok=store.set('vc',c)&&(mode==='d'
     ?store.set('vpd',p)&&store.set('vd',lines($('tdl').value).map(nameTel))
     :store.set('vp',p));
-  if(ok){$('mgr').style.display='none';toast('သိမ်းပြီးပါပြီ')}
+  return ok;
+}
+function saveMgr(){
+  if(saveMgrData()){$('mgr').style.display='none';toast('သိမ်းပြီးပါပြီ')}
   else alert('သိမ်းမရပါ (browser storage ပိတ်ထားနိုင်ပါတယ်)');
 }
 
 /* ---------- backup / restore (data lives only in this browser) ---------- */
-const BK=['vc','vp','vd','vpd','vh','vhd','lastNo','lastNod','logo','themeColor'];
 function backup(){
-  const out={app:'voucher',v:1,saved:new Date().toISOString(),data:{}};
-  BK.forEach(k=>{const v=store.get(k,null);if(v!==null)out.data[k]=v});
+  if($('mgr').style.display==='block'&&!saveMgrData()){
+    alert('စာရင်းစီမံထဲက အချက်အလက်တွေကို သိမ်းမရပါ။ Storage နေရာလွတ်ကို စစ်ပါ။');return;
+  }
+  // Capture all app localStorage keys, including master lists and future data keys.
+  const data={};
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key!==null){const value=store.get(key,null);if(value!==null)data[key]=value;}
+  }
+  const out={app:'voucher',v:2,saved:new Date().toISOString(),data};
   downloadBlob('voucher_backup_'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(out)],{type:'application/json'}));
   store.set('lastBackup',Date.now());toast('Backup သိမ်းပြီးပါပြီ');
 }
@@ -452,16 +464,24 @@ $('rs').onchange=e=>{
     if(!b||b.app!=='voucher'||!b.data){alert('ဒီဖိုင်က voucher backup မဟုတ်ပါ');return}
     if(!confirm('Backup ထဲက စာရင်းတွေနဲ့ အစားထိုးမယ်၊ invoice မှတ်တမ်းကိုတော့ ပေါင်းထည့်မယ်။ ဆက်လုပ်မလား?'))return;
     const d=b.data;
-    ['vc','vp','vd','vpd','logo','themeColor'].forEach(k=>{if(d[k]!==undefined)store.set(k,d[k])});
+    const masterKeys=['vc','vp','vd','vpd','logo','themeColor','mode','autoBuyerBatchProgress'];
+    const errors=[];
+    masterKeys.forEach(k=>{if(d[k]!==undefined&&!store.set(k,d[k]))errors.push(k)});
     [['vh','lastNo'],['vhd','lastNod']].forEach(([h,l])=>{
       if(!Array.isArray(d[h]))return;
       const cur=store.get(h,[]),have=new Set(cur.map(x=>String(x.no)));
-      store.set(h,cur.concat(d[h].filter(x=>!have.has(String(x.no)))));
-      store.set(l,Math.max(+store.get(l,0)||0,+d[l]||0,...d[h].map(x=>+normNo(x.no)||0)));
+      const merged=cur.concat(d[h].filter(x=>!have.has(String(x.no))));
+      if(!store.set(h,merged))errors.push(h);
+      if(!store.set(l,Math.max(+store.get(l,0)||0,+d[l]||0,...d[h].map(x=>+normNo(x.no)||0))))errors.push(l);
     });
+    Object.keys(d).forEach(k=>{
+      if(masterKeys.includes(k)||k==='vh'||k==='vhd'||k==='lastNo'||k==='lastNod')return;
+      if(!store.set(k,d[k]))errors.push(k);
+    });
+    if(errors.length){alert('အချက်အလက်အချို့ကို Restore မလုပ်နိုင်ပါ: '+errors.join(', '));return}
     const lg=store.get('logo','');if(lg)$('logo').src=lg;
     setThemeColor(store.get('themeColor','#8b1a1a'));
-    lastExp=null;setMode(mode);fillMgr();renderHist();toast('Backup ပြန်ထည့်ပြီးပါပြီ');
+    lastExp=null;setMode(mode,true);fillMgr();renderHist();toast('Backup ပြန်ထည့်ပြီးပါပြီ');
   };
   rd.readAsText(f);
 };
@@ -870,13 +890,13 @@ function restoreVoucherForm(snapshot){
     addRow(false);const tr=rows.lastElementChild;
     C(tr,'k').textContent=data.k;C(tr,'d').textContent=data.d;C(tr,'q').textContent=data.q;C(tr,'p').textContent=data.p;
   });
-  setMode(snapshot.mode);
+  setMode(snapshot.mode,true);
   $('name').textContent=snapshot.name;$('date').textContent=snapshot.date;$('cphone').textContent=snapshot.phone;
   $('adv').textContent=snapshot.adv;$('nst').textContent=snapshot.nst;$('inv').textContent=snapshot.inv;
   lastExp=snapshot.lastExp;calc();
 }
 function loadAutoCustomerIntoVoucher(customer,customerIndex){
-  setMode('c');
+  setMode('c',true);
   const invoiceLines=collectApprovedAutoLines(customer,customerIndex);
   rows.innerHTML='';
   for(let i=0;i<Math.max(3,invoiceLines.length);i++)addRow(false);
