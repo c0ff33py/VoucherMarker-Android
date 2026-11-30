@@ -464,7 +464,7 @@ $('rs').onchange=e=>{
     if(!b||b.app!=='voucher'||!b.data){alert('ဒီဖိုင်က voucher backup မဟုတ်ပါ');return}
     if(!confirm('Backup ထဲက စာရင်းတွေနဲ့ အစားထိုးမယ်၊ invoice မှတ်တမ်းကိုတော့ ပေါင်းထည့်မယ်။ ဆက်လုပ်မလား?'))return;
     const d=b.data;
-    const masterKeys=['vc','vp','vd','vpd','logo','themeColor','mode',AUTO_BATCH_KEY];
+    const masterKeys=['vc','vp','vd','vpd','logo','themeColor','mode','autoBuyerBatchProgress'];
     const errors=[];
     masterKeys.forEach(k=>{if(d[k]!==undefined&&!store.set(k,d[k]))errors.push(k)});
     [['vh','lastNo'],['vhd','lastNod']].forEach(([h,l])=>{
