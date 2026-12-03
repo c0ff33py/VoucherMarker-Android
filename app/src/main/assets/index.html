@@ -33,7 +33,7 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
 #paper.dealer .thx{visibility:hidden}
 .alt.on{background:var(--m);color:#fff}
 [contenteditable]{outline:0}
-#paper{width:720px;min-width:720px;background:#fff;padding:22px 24px 20px;margin:0 auto;overflow:visible}
+#paper{width:720px;min-width:720px;background:#fff;padding:22px 24px 20px;margin:0 auto;overflow:visible;border:2px solid #E87524;border-radius:12px}
 .head{display:flex;gap:14px;align-items:center}
 .logo{width:88px;height:88px;border-radius:50%;border:2px solid var(--m);object-fit:cover;flex:none;background:#f6e3e3}
 .shop{color:var(--m);font-weight:700;flex:1}
@@ -92,6 +92,19 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
 .auto-progress{background:#f2f6f3;border-radius:8px;padding:10px;margin:8px 0}
 .auto-done{color:#176b45;font-weight:700}
 .auto-failed{color:#b42318;font-weight:700}
+#monthlyPanel .month-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+#monthlyPanel input[type=month]{font:inherit;border:1px solid #bbb;border-radius:7px;padding:8px;background:#fff;color:#222}
+#monthlySummary .summary-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#monthlySummary .summary-card{background:#fff7f0;border:1px solid #f0c29e;border-radius:9px;padding:10px;min-width:0}
+#monthlySummary .summary-card small{display:block;color:#76533d;font-size:12px}
+#monthlySummary .summary-card strong{display:block;color:#c45b16;font-size:19px;overflow-wrap:anywhere;margin-top:3px}
+#monthlySummary h3{font-size:15px;margin:16px 0 7px;color:#a94e12}
+#monthlySummary details{border:1px solid #ead6c6;border-radius:8px;padding:8px;margin:6px 0;background:#fff}
+#monthlySummary summary{cursor:pointer;font-weight:600}
+#monthlySummary table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+#monthlySummary th,#monthlySummary td{border-bottom:1px solid #eee;text-align:left;padding:6px 4px}
+#monthlySummary th:last-child,#monthlySummary td:last-child{text-align:right}
+#monthlySummary .empty{color:#777;padding:10px 0;font-size:13px}
 @media(max-width:420px){.auto-price-row{grid-template-columns:minmax(0,1fr) 112px}}
 @media(max-width:480px){body{padding:8px}.bar{gap:6px}.bar button,.bar .btn{font-size:12px;padding:8px 10px}.panel{padding:10px}}
 </style>
@@ -105,6 +118,7 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
   <button class="alt" onclick="clearAll()">အသစ်ပြန်စ</button>
   <button class="alt" onclick="togglePanel('mgr')">စာရင်းစီမံ</button>
   <button class="alt" onclick="togglePanel('hist')">မှတ်တမ်း</button>
+  <button class="alt" onclick="togglePanel('monthlyPanel')">လချုပ်စာရင်း</button>
   <button class="alt" id="autoGenerateBtn" style="display:none" onclick="openAutoGenerate()">ဝယ်သူစာရင်း Auto Generate</button>
   <button class="alt" onclick="togglePanel('themePanel')">အရောင်ပြောင်း</button>
   <label class="btn alt">Logo ရွေးမယ်<input type="file" accept="image/*" id="lg" hidden></label>
@@ -147,6 +161,12 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
 <div class="panel" id="hist">
   <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b id="htitle">ထုတ်ပြီး Invoice မှတ်တမ်း</b><button class="alt" onclick="csv()">CSV သိမ်းမယ်</button></div>
   <div style="overflow-x:auto"><table id="ht"></table></div>
+</div>
+
+<div class="panel" id="monthlyPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>လချုပ်စာရင်း / Monthly Summary</b><button class="alt" onclick="exportMonthlyCsv()">CSV သိမ်းမယ်</button></div>
+  <div class="month-tools"><label for="summaryMonth">စာရင်းကြည့်မည့်လ</label><input type="month" id="summaryMonth" onchange="renderMonthlySummary()"></div>
+  <div id="monthlySummary"></div>
 </div>
 
 <div class="panel" id="autoPanel">
@@ -297,6 +317,7 @@ function setMode(m,preserveRows=false){
   $('mc').classList.toggle('on',mode==='c');$('md').classList.toggle('on',mode==='d');
   lastExp=null;$('inv').textContent=nextFree();hideDD();
   if($('hist').style.display==='block')renderHist();
+  if($('monthlyPanel').style.display==='block')renderMonthlySummary();
   if($('mgr').style.display==='block')fillMgr();
   calc();
 }
@@ -428,10 +449,10 @@ function fillMgr(){
 }
 function togglePanel(id){
   const p=$(id),open=p.style.display!=='block';
-  ['mgr','hist','themePanel','autoPanel'].forEach(x=>$(x).style.display='none');
+  ['mgr','hist','themePanel','autoPanel','monthlyPanel'].forEach(x=>$(x).style.display='none');
   if(!open)return;
   p.style.display='block';
-  if(id==='mgr')fillMgr();else renderHist();
+  if(id==='mgr')fillMgr();else if(id==='hist')renderHist();else if(id==='monthlyPanel')renderMonthlySummary();
 }
 const lines=t=>t.split('\n').map(l=>l.trim()).filter(Boolean);
 function saveMgrData(){
@@ -493,6 +514,37 @@ $('rs').onchange=e=>{
   rd.readAsText(f);
 };
 
+/* ---------- shared customer directory ---------- */
+function upsertSharedCustomer(name,phone=''){
+  const clean=String(name||'').replace(/\s+/g,' ').trim();
+  if(!clean)return true;
+  const key=clean.normalize('NFC').toLowerCase();
+  const list=store.get('vc',[]),safe=Array.isArray(list)?list:[];
+  const index=safe.findIndex(x=>String(x&&x[0]||'').replace(/\s+/g,' ').trim().normalize('NFC').toLowerCase()===key);
+  const tel=String(phone||'').trim();
+  if(index<0)safe.push([clean,tel]);
+  else{
+    const oldPhone=String(safe[index][1]||'').trim();
+    safe[index]=[safe[index][0],tel||oldPhone];
+  }
+  return store.set('vc',safe);
+}
+document.addEventListener('focusout',e=>{
+  const t=e.target;
+  if(t.id==='name'&&mode==='c'){
+    if(!upsertSharedCustomer(t.innerText,$('cphone').innerText))toast('Customer စာရင်းသိမ်းမရပါ');
+    return;
+  }
+  if(t.id==='cphone'&&mode==='c'){
+    if(!upsertSharedCustomer($('name').innerText,t.innerText))toast('Customer ဖုန်းနံပါတ်သိမ်းမရပါ');
+    return;
+  }
+  const td=t.closest&&t.closest('td.k');
+  if(td&&mode==='d'&&!upsertSharedCustomer(t.innerText))toast('Customer စာရင်းသိမ်းမရပါ');
+});
+
+
+
 /* ---------- history ---------- */
 function renderHist(){
   $('htitle').textContent=mode==='d'?'ဒိုင်စာရင်း မှတ်တမ်း':'ထုတ်ပြီး Invoice မှတ်တမ်း';
@@ -503,13 +555,77 @@ function renderHist(){
 }
 $('ht').addEventListener('click',e=>{
   const no=e.target.dataset&&e.target.dataset.del;if(!no)return;
-  if(confirm('Invoice '+no+' ကို မှတ်တမ်းထဲက ဖျက်မလား? (နံပါတ်ကို ပြန်မသုံးပါ)')){store.set(KEY().h,H().filter(x=>x.no!==no));renderHist()}
+  if(confirm('Invoice '+no+' ကို မှတ်တမ်းထဲက ဖျက်မလား? (နံပါတ်ကို ပြန်မသုံးပါ)')){store.set(KEY().h,H().filter(x=>x.no!==no));renderHist();if($('monthlyPanel').style.display==='block')renderMonthlySummary()}
 });
 function csv(){
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const t='\ufeffNo,Name,Phone,Date,Total,Previous,NST,Balance,Items\n'+H().map(x=>[x.no,x.name,x.phone,x.date,x.total,x.prev,x.nst||0,x.bal,x.items].map(q).join(',')).join('\n');
   downloadBlob(mode==='d'?'dealer_history.csv':'invoice_history.csv',new Blob([t],{type:'text/csv;charset=utf-8'}));
 }
+
+/* ---------- monthly sales and dealer purchase summary ---------- */
+function summaryMonthKey(raw){
+  const s=toLatin(String(raw||'')).trim();
+  let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if(m)return m[3]+'-'+pad(m[2]);
+  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m)return m[1]+'-'+pad(m[2]);
+  const d=new Date(s);
+  return Number.isNaN(d.getTime())?'':d.getFullYear()+'-'+pad(d.getMonth()+1);
+}
+function monthlyGroup(records){
+  const map=new Map();
+  records.forEach(r=>{
+    const name=String(r.name||'အမည်မရှိ').trim()||'အမည်မရှိ';
+    const key=name.normalize('NFC').replace(/\s+/g,' ').toLowerCase();
+    if(!map.has(key))map.set(key,{name,count:0,total:0,records:[]});
+    const g=map.get(key);g.count++;g.total+=Number(r.total)||0;g.records.push(r);
+  });
+  return [...map.values()].sort((a,b)=>b.total-a.total);
+}
+function monthlyData(){
+  const month=$('summaryMonth').value;
+  const sales=store.get('vh',[]).filter(r=>summaryMonthKey(r.date)===month);
+  const purchases=store.get('vhd',[]).filter(r=>summaryMonthKey(r.date)===month);
+  const saleTotal=sales.reduce((n,r)=>n+(Number(r.total)||0),0);
+  const purchaseTotal=purchases.reduce((n,r)=>n+(Number(r.total)||0),0);
+  return {month,sales,purchases,saleTotal,purchaseTotal,difference:saleTotal-purchaseTotal,
+    saleGroups:monthlyGroup(sales),purchaseGroups:monthlyGroup(purchases)};
+}
+function renderMonthlyGroup(title,groups,emptyText){
+  if(!groups.length)return '<h3>'+title+'</h3><div class="empty">'+emptyText+'</div>';
+  return '<h3>'+title+'</h3>'+groups.map(g=>{
+    const invoices=g.records.slice().sort((a,b)=>summaryMonthKey(b.date).localeCompare(summaryMonthKey(a.date))||String(b.no).localeCompare(String(a.no)));
+    return '<details><summary>'+esc(g.name)+' — '+g.count+' စောင် · '+fmt(g.total)+' ကျပ်</summary>'+
+      '<table><thead><tr><th>Invoice</th><th>ရက်စွဲ</th><th>စုစုပေါင်း</th></tr></thead><tbody>'+
+      invoices.map(r=>'<tr><td>'+esc(r.no)+'</td><td>'+esc(r.date||'')+'</td><td>'+fmt(Number(r.total)||0)+'</td></tr>').join('')+
+      '</tbody></table></details>';
+  }).join('');
+}
+function renderMonthlySummary(){
+  const el=$('monthlySummary');if(!el||!$('summaryMonth').value)return;
+  const d=monthlyData(),monthLabel=d.month;
+  el.innerHTML='<div class="summary-cards">'+
+    '<div class="summary-card"><small>ဒိုင်ဆီမှ ဝယ်ယူမှု</small><strong>'+fmt(d.purchaseTotal)+' ကျပ်</strong><small>'+d.purchases.length+' Voucher</small></div>'+
+    '<div class="summary-card"><small>Customer သို့ ရောင်းချမှု</small><strong>'+fmt(d.saleTotal)+' ကျပ်</strong><small>'+d.sales.length+' Voucher</small></div>'+
+    '<div class="summary-card"><small>အရောင်းအဝယ် ကွာခြားချက်</small><strong>'+fmt(d.difference)+' ကျပ်</strong><small>ရောင်းရငွေ − ဝယ်ရငွေ</small></div>'+
+    '<div class="summary-card"><small>စုစုပေါင်း Voucher</small><strong>'+(d.sales.length+d.purchases.length)+'</strong><small>ဝယ်ယူမှု + ရောင်းချမှု</small></div>'+
+    '</div>'+
+    '<div class="empty">'+esc(monthLabel)+' အတွက် ထုတ်ပြီးသိမ်းထားသော Voucher များကိုသာ တွက်ချက်ထားသည်။</div>'+
+    renderMonthlyGroup('ဒိုင်အလိုက် ဝယ်ယူမှု',d.purchaseGroups,'ဒီလအတွက် ဒိုင်ဝယ်ယူမှု မှတ်တမ်းမရှိပါ။')+
+    renderMonthlyGroup('Customer အလိုက် ရောင်းချမှု',d.saleGroups,'ဒီလအတွက် Customer ရောင်းချမှု မှတ်တမ်းမရှိပါ။')+
+    '<div class="empty">မှတ်ချက် - ကွာခြားချက်သည် အသားတင်အမြတ် မဟုတ်ပါ။ လုပ်အားခ၊ ပို့ဆောင်ခ၊ အခြားအသုံးစရိတ်နှင့် လက်ကျန်ကုန်ပစ္စည်းတန်ဖိုး မပါဝင်ပါ။</div>';
+}
+function exportMonthlyCsv(){
+  const d=monthlyData(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rowsOut=[['အမျိုးအစား','အမည်','Invoice No','ရက်စွဲ','စုစုပေါင်း','ပေးရန်ကျန်']];
+  d.purchases.forEach(r=>rowsOut.push(['ဒိုင်ဝယ်ယူမှု',r.name,r.no,r.date,r.total,r.bal]));
+  d.sales.forEach(r=>rowsOut.push(['Customer ရောင်းချမှု',r.name,r.no,r.date,r.total,r.bal]));
+  const summary=[['လချုပ်စာရင်း',d.month,'','','',''],['ဒိုင်ဝယ်ယူမှု စုစုပေါင်း','','','',d.purchaseTotal,''],['Customer ရောင်းချမှု စုစုပေါင်း','','','',d.saleTotal,''],['အရောင်းအဝယ် ကွာခြားချက်','','','',d.difference,'']];
+  const csv='\ufeff'+summary.concat([[]],rowsOut).map(row=>row.map(q).join(',')).join('\n');
+  downloadBlob('monthly_summary_'+d.month+'.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}));
+}
+
 
 /* ---------- date picker ---------- */
 const dp=$('dp');
@@ -700,6 +816,8 @@ async function exportJpgRun(options={}){
     batchId:options.batchId||'',batchCustomerKey:options.batchCustomerKey||'',
     items:filled.map(tr=>(mode==='d'?cell(tr,'k')+' | ':'')+cell(tr,'d')+' | '+cell(tr,'q')+' x '+cell(tr,'p')).join(' ; ')};
   const K=KEY(),ok=store.set(K.h,H().filter(x=>x.no!==no).concat(rec))&&store.set(K.l,Math.max(+store.get(K.l,0)||0,+no));
+  if(mode==='c')upsertSharedCustomer(name,rec.phone);
+  else filled.forEach(tr=>upsertSharedCustomer(cell(tr,'k')));
   lastExp=no;renderHist();
   if(!hasNativeExporter)toast(ok?'Invoice '+no+' မှတ်ပြီးပါပြီ':'မှတ်တမ်းသိမ်းမရပါ — နံပါတ်ကို ကိုယ်တိုင်မှတ်ထားပါ');
   return true;
@@ -963,6 +1081,7 @@ async function generateAutoBuyerVouchers(){
 const lg=store.get('logo','');if(lg)$('logo').src=lg;
 setThemeColor(store.get('themeColor','#8b1a1a'));
 $('date').textContent=today();
+const nowForSummary=new Date();$('summaryMonth').value=nowForSummary.getFullYear()+'-'+pad(nowForSummary.getMonth()+1);
 setMode(mode);
 { // gentle reminder if there is data but no recent backup (data is stored only in this browser)
   const used=store.get('vh',[]).length+store.get('vhd',[]).length>0,last=+store.get('lastBackup',0)||0;
