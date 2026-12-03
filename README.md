@@ -1,13 +1,54 @@
 # Voucher Maker Android — မြန်မာအသုံးပြုနည်း + English Guide
 
-**လက်ရှိ Version:** 1.0.7  
-**Version Code:** 8  
+**လက်ရှိ Version:** 1.0.9  
+**Version Code:** 10  
 **Application ID:** \`com.rainsunkist.vouchermaker\`  
 **အသုံးပြုရန်:** Android 8.0 (API 26) နှင့်အထက်
 
-Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်းများ ပြုလုပ်ရန် အသုံးပြုနိုင်သော Offline Android App ဖြစ်သည်။ Customer / Product / Dealer စာရင်းများ၊ Invoice မှတ်တမ်း၊ JPG ထုတ်ခြင်း၊ CSV ထုတ်ခြင်း၊ JSON Backup / Restore နှင့် Interface အရောင်ပြောင်းခြင်းတို့ ပါဝင်သည်။
+Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်းများ ပြုလုပ်ရန် အသုံးပြုနိုင်သော Offline Android App ဖြစ်သည်။ Customer / Product / Dealer စာရင်းများ၊ Invoice မှတ်တမ်း၊ လချုပ်စာရင်း၊ Modern Orange Invoice Border၊ JPG / CSV ထုတ်ခြင်း၊ JSON Backup / Restore နှင့် Interface အရောင်ပြောင်းခြင်းတို့ ပါဝင်သည်။
 
 > **အရေးကြီး:** App ကို ဖယ်ရှားခြင်း (Uninstall) သို့မဟုတ် App Data ရှင်းခြင်းမလုပ်မီ \`စာရင်းစီမံ → Backup သိမ်းမယ်\` ကို အရင်လုပ်ပါ။ Backup မရှိပါက ဖုန်းထဲတွင် သိမ်းထားသောစာရင်းများ ပျောက်ဆုံးနိုင်သည်။
+
+## Version 1.0.9 — လချုပ်စာရင်း၊ Orange Invoice Border နှင့် Shared Customer List
+
+### မြန်မာလို
+
+1. **လချုပ်စာရင်း (Monthly Summary)** ခလုတ်အသစ် ထည့်ထားသည်။ လရွေးချယ်ပြီး ထိုလအတွင်း မှတ်တမ်းသိမ်းပြီးသော Customer Sales နှင့် Dealer Purchases များကို သီးခြားတွက်ချက်ပြသည်။
+2. လချုပ် Overview တွင် **ဒိုင်ဆီမှ ဝယ်ယူမှုစုစုပေါင်း၊ Customer သို့ ရောင်းချမှုစုစုပေါင်း၊ အရောင်းအဝယ်ကွာခြားချက်** နှင့် Voucher အရေအတွက်ကို ပြသည်။
+3. **ဒိုင်အလိုက် ဝယ်ယူမှု** နှင့် **Customer အလိုက် ရောင်းချမှု** ကို စုစည်းပြပြီး အုပ်စုတစ်ခုချင်းစီကို ဖွင့်ကာ Invoice နံပါတ်၊ ရက်စွဲနှင့် စုစုပေါင်းပမာဏကို ကြည့်နိုင်သည်။
+4. လချုပ်ကို CSV ဖိုင်အဖြစ် ထုတ်နိုင်သည်။ CSV ထဲတွင် လချုပ် Summary နှင့် Invoice တစ်စောင်ချင်းစီ၏ အချက်အလက်များ ပါဝင်သည်။
+5. **သတိပြုရန်:** အရောင်းအဝယ်ကွာခြားချက် = Customer Sales − Dealer Purchases ဖြစ်သည်။ အသားတင်အမြတ် မဟုတ်ပါ။ လုပ်အားခ၊ ပို့ဆောင်ခ၊ အခြားအသုံးစရိတ်နှင့် လက်ကျန်ကုန်ပစ္စည်းတန်ဖိုးများ မပါဝင်ပါ။ JPG ထုတ်ပြီး History ထဲသိမ်းထားသော Voucher များကိုသာ လချုပ်တွင် တွက်ချက်သည်။
+6. Invoice စာရွက်တစ်ခုလုံးကို **Modern Orange Full Border** ဖြင့် ပြင်ထားသည်။ Border သည် `#E87524` အရောင်၊ 2px အထူနှင့် Rounded Corner ဖြစ်ပြီး JPG Export တွင်လည်း ပါဝင်စေရန် သတ်မှတ်ထားသည်။
+7. **Customer စာရင်းကို Mode နှစ်ခုလုံးတွင် Shared List တစ်ခုတည်း** အသုံးပြုသည်။ Customer Voucher ထဲရှိ Name / Phone သို့မဟုတ် Dealer List ထဲရှိ Customer ကော်လံကို ဖြည့်ပြီး ထိုနေရာမှ ထွက်သည့်အခါ Shared Customer List ထဲ အလိုအလျောက်သိမ်းသည်။
+8. နာမည်တူ Customer ကို ထပ်မပွားစေဘဲ ရှိပြီးသားအမည်ကို ပြန်အသုံးပြုသည်။ ဖုန်းနံပါတ်အသစ် ဖြည့်ထားပါက Update လုပ်ပြီး ဖုန်းကွက်လပ်ဖြစ်ပါက ရှိပြီးသားဖုန်းနံပါတ်ကို မဖျက်ပါ။
+9. ယခင် Version များတွင် သီးခြားသိမ်းထားခဲ့သော Dealer-side Customer List `vcd` ရှိပါက Shared List `vc` ထဲသို့ တစ်ကြိမ်တည်း ပေါင်းရွှေ့ရန် Migration ထည့်ထားသည်။
+
+### English
+
+- Added a month-filtered Monthly Summary for saved customer sales and dealer purchase invoices.
+- Shows purchase total, sales total, sales-minus-purchases difference, and invoice counts.
+- Groups purchases by dealer and sales by customer. Expand a group to view invoice number, date and total.
+- Exports the monthly summary and invoice-level rows to CSV.
+- The difference is **not net profit**; operating expenses and inventory valuation are not included. Only invoices saved to history after successful export are counted.
+- Added a 2px rounded full invoice border in Modern Orange (`#E87524`), included in the voucher layout used for JPG export.
+- Customer names are shared across Customer Voucher and Dealer List modes. Leaving the customer name/phone field or Dealer List Customer cell saves the entry to the shared list.
+- Duplicate names are matched without creating another entry; a supplied phone number updates the existing entry while a blank phone preserves the stored number.
+- Migrates any legacy dealer-side customer list into the shared customer list.
+
+## Version 1.0.8 — Dealer Draft Preservation
+
+### မြန်မာလို
+
+1. ဒိုင်စာရင်း Mode မှ Customer Voucher Mode သို့ ကိုယ်တိုင်ပြောင်းလျှင် Customer Voucher ကို အလွတ်အတန်း ၃ တန်းဖြင့် စတင်နိုင်သည်။
+2. အရင်ဖြည့်ထားသော Dealer rows များကို မပျောက်စေဘဲ ယာယီ Dealer Draft အဖြစ် ထိန်းထားသည်။
+3. Customer Voucher မှ Dealer List သို့ ပြန်ပြောင်းလျှင် ယခင် Dealer Draft ကို ပြန်ဖော်ပြသည်။
+4. Auto Generate နှင့် Voucher Form Snapshot ပြန်ယူသည့်အခါ ယာယီအတန်းများကို မပျောက်စေရန် Mode Switching ကို သီးခြားကိုင်တွယ်ထားသည်။
+
+### English
+
+- Manual switch from Dealer List to Customer Voucher starts a clean customer voucher with the required blank rows.
+- The previous dealer rows are retained as an in-memory dealer draft and restored when switching back to Dealer List.
+- Auto Generate and voucher snapshot/restore flows preserve their temporary rows while changing modes.
 
 ## Version 1.0.7 — ဝယ်သူဘောက်ချာ Auto Generate / Latest Changes
 
@@ -77,7 +118,8 @@ APK ကို GitHub Actions မှ 14 ရက်ကြာ သိမ်းထာ�
 | **JPG ထုတ်မယ်** | လက်ရှိဘောက်ချာကို JPG ပုံဖိုင်အဖြစ် သိမ်းရန် |
 | **အသစ်ပြန်စ** | လက်ရှိဖြည့်ထားသော ဘောက်ချာကို ရှင်းပြီး အသစ်စရန် |
 | **စာရင်းစီမံ** | Customer၊ Product၊ Dealer စာရင်းများ ထည့်/ပြင်ရန်၊ Backup / Restore လုပ်ရန် |
-| **မှတ်တမ်း** | ထုတ်ပြီးသော Invoice မှတ်တမ်းများ ကြည့်ရန်၊ CSV ထုတ်ရန် |
+| **မှတ်တမ်း** | ထုတ်ပြီးသော Invoice မှတ်တမ်းများ ကြည့်ရန်၊ လက်ရှိ Mode ၏ CSV ထုတ်ရန် |
+| **လချုပ်စာရင်း** | လအလိုက် ဝယ်ယူမှု၊ ရောင်းချမှု၊ ကွာခြားချက်နှင့် ဒိုင်/Customer အသေးစိတ်စာရင်း ကြည့်ရန်၊ CSV ထုတ်ရန် |
 | **အရောင်ပြောင်း** | App Interface အရောင် ရွေးချယ်ရန် |
 | **Logo ရွေးမယ်** | ကိုယ့်လုပ်ငန်း Logo ပုံ ထည့်ရန် |
 
@@ -165,7 +207,7 @@ APK ကို GitHub Actions မှ 14 ရက်ကြာ သိမ်းထာ�
 ထောပတ်သီး, 2800
 \`\`\`
 
-**သတိပြုရန်:** Customer စာရင်းကို ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်း Mode နှစ်ခုလုံးမှာ မျှဝေသုံးသည်။ ဝယ်သူဘောက်ချာ၏ Product ရောင်းစျေးနှင့် ဒိုင်စာရင်း၏ Product ယူစျေးကို သီးခြားသိမ်းထားသည်။
+**သတိပြုရန်:** Customer စာရင်းကို ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်း Mode နှစ်ခုလုံးမှာ မျှဝေသုံးသည်။ Customer Voucher ထဲရှိ Name / Phone ကွက်လပ်မှ ထွက်သည့်အခါ သို့မဟုတ် Dealer List ထဲရှိ Customer ကော်လံမှ ထွက်သည့်အခါ အမည်နှင့် ရရှိနိုင်သော ဖုန်းနံပါတ်ကို Shared List ထဲ အလိုအလျောက်သိမ်းသည်။ နာမည်တူပါက ထပ်မပွားပါ။ ဝယ်သူဘောက်ချာ၏ Product ရောင်းစျေးနှင့် ဒိုင်စာရင်း၏ Product ယူစျေးကို သီးခြားသိမ်းထားသည်။
 
 စာရင်းသိမ်းပြီးနောက် ဘောက်ချာထဲရှိ Name သို့မဟုတ် Description နေရာတွင် စာရိုက်ပါက ကိုက်ညီသည့် စာရင်းများကို အကြံပြုပေးမည်။ အကြံပြုချက်ကို နှိပ်၍ ရွေးနိုင်သည်။
 
@@ -185,7 +227,7 @@ JPG ကို Android 10 နှင့်အထက်တွင် -
 
 ### JPG ထုတ်ရာတွင် သိထားရန်
 
-- လက်ရှိ Version 1.0.5 သည် Android Native \`WebView.capturePicture()\` ဖြင့် ပုံဖမ်းပြီး Voucher ၏ တိုင်းတာထားသော အမြင့်အတိုင်း JPG ကို ဖြတ်တောက်သိမ်းဆည်းရန် ကြိုးစားသည်။
+- လက်ရှိ Android Native JPG Export သည် \\`WebView.capturePicture()\\` ဖြင့် ပုံဖမ်းပြီး Voucher ၏ တိုင်းတာထားသော အမြင့်အတိုင်း JPG ကို ဖြတ်တောက်သိမ်းဆည်းရန် ကြိုးစားသည်။
 - အရင် Version များတွင် တွေ့ခဲ့သော Canvas \`toBlob()\` CORS ပြဿနာကို Android Native Export လမ်းကြောင်းတွင် မသုံးတော့ပါ။
 - GitHub Actions Build အောင်မြင်ခြင်းသည် ဖုန်းတိုင်းတွင် JPG အပြည့်ထွက်ကြောင်း အတည်ပြုခြင်း မဟုတ်ပါ။ ဖုန်း၏ Android System WebView နှင့် စက်စွမ်းဆောင်ရည်ပေါ်မူတည်၍ စမ်းသပ်ရန် လိုအပ်သည်။
 - အထူးသဖြင့် ပစ္စည်း 1 မျိုး၊ 3 မျိုး၊ 5 မျိုး၊ 10 မျိုးနှင့် 20 မျိုးဖြင့် စမ်းသပ်ပါ။ JPG ထဲတွင် အပေါ်ပိုင်း၊ အောက်ပိုင်းနှင့် စုစုပေါင်းအပိုင်း အပြည့်ပါမပါ စစ်ဆေးပါ။
@@ -358,8 +400,8 @@ Private Repository: \`c0ff33py/VoucherMarker-Android\`
 | Gradle | 8.9 |
 | Minimum Android | API 26 (Android 8.0) |
 | Application ID | \`com.rainsunkist.vouchermaker\` |
-| Version Name | \`1.0.5\` |
-| Version Code | \`6\` |
+| Version Name | \\`1.0.9\\` |
+| Version Code | \\`10\\` |
 
 ## Project Structure
 
@@ -409,7 +451,7 @@ JPG Native Export ကို \`app/src/main/java/com/rainsunkist/vouchermaker/Mai
 
 ## Overview
 
-Voucher Maker is an offline Android app for customer vouchers and dealer records. It includes customer, product and dealer lists, invoice history, JPG export, CSV export, JSON backup/restore, logo selection and customizable interface colors.
+Voucher Maker is an offline Android app for customer vouchers and dealer records. It includes customer, product and dealer lists, invoice history, monthly summaries, a modern orange full invoice border, JPG export, CSV export, JSON backup/restore, logo selection and customizable interface colors.
 
 ## Main actions
 
@@ -420,6 +462,7 @@ Voucher Maker is an offline Android app for customer vouchers and dealer records
 - **Start New:** Clear the current voucher fields and rows. Saved lists and history remain.
 - **Manage Lists:** Add or edit customers, products and dealers; backup or restore data.
 - **History:** View saved invoice records and export the current mode's history as CSV.
+- **Monthly Summary:** Review monthly purchases, sales, difference, dealer/customer breakdowns and export CSV.
 - **Change Color:** Select one of eight presets or choose a custom color.
 - **Choose Logo:** Select a logo image from the device.
 
@@ -435,9 +478,17 @@ Voucher Maker is an offline Android app for customer vouchers and dealer records
 
 ## Manage lists
 
-In Customer Voucher mode, manage customer names/phone numbers and products/selling prices. In Dealer List mode, manage dealer names/phone numbers and products/purchase prices. Customer names are shared by both modes; selling-price and purchase-price product lists are separate.
+In Customer Voucher mode, manage customer names/phone numbers and products/selling prices. In Dealer List mode, manage dealer names/phone numbers and products/purchase prices. Customer names are shared by both modes. Leaving the customer name/phone field or the Dealer List Customer cell saves the name to the shared list; duplicate names are reused and a supplied phone number updates the existing entry. Selling-price and purchase-price product lists are separate.
 
 Use one item per line. For people, use \`Name, Phone\`. For products, use \`Product Name, Price\`.
+
+## Monthly Summary
+
+- Select a month to review saved customer sales and dealer purchase invoices for that month.
+- The overview shows purchase total, sales total, sales-minus-purchases difference and invoice counts.
+- Expand dealer and customer groups to view invoice numbers, dates and totals.
+- Export the selected month's summary and invoice rows as CSV.
+- The difference is not net profit because operating expenses and inventory valuation are not included. Only invoices present in saved history are counted.
 
 ## Backup and restore
 
@@ -449,5 +500,5 @@ App data is stored locally on the Android device. There is no automatic cloud sy
 
 ## JPG export testing
 
-Version 1.0.5 uses Android's native \`WebView.capturePicture()\` path and crops the captured Picture to the measured voucher height. A successful GitHub Actions build does not prove that every Android device/WebView produces a complete image. Test short and long vouchers on the target device, including both modes, Myanmar text, a logo and different themes.
+Version 1.0.9 uses Android's native \\`WebView.capturePicture()\\` path and crops the captured Picture to the measured voucher height. A successful GitHub Actions build does not prove that every Android device/WebView produces a complete image. Test short and long vouchers on the target device, including both modes, Myanmar text, a logo and different themes.
 
