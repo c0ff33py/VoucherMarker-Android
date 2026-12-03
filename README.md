@@ -227,7 +227,7 @@ JPG ကို Android 10 နှင့်အထက်တွင် -
 
 ### JPG ထုတ်ရာတွင် သိထားရန်
 
-- လက်ရှိ Android Native JPG Export သည် \\`WebView.capturePicture()\\` ဖြင့် ပုံဖမ်းပြီး Voucher ၏ တိုင်းတာထားသော အမြင့်အတိုင်း JPG ကို ဖြတ်တောက်သိမ်းဆည်းရန် ကြိုးစားသည်။
+- လက်ရှိ Android Native JPG Export သည် `WebView.capturePicture()` ဖြင့် ပုံဖမ်းပြီး Voucher ၏ တိုင်းတာထားသော အမြင့်အတိုင်း JPG ကို ဖြတ်တောက်သိမ်းဆည်းရန် ကြိုးစားသည်။
 - အရင် Version များတွင် တွေ့ခဲ့သော Canvas \`toBlob()\` CORS ပြဿနာကို Android Native Export လမ်းကြောင်းတွင် မသုံးတော့ပါ။
 - GitHub Actions Build အောင်မြင်ခြင်းသည် ဖုန်းတိုင်းတွင် JPG အပြည့်ထွက်ကြောင်း အတည်ပြုခြင်း မဟုတ်ပါ။ ဖုန်း၏ Android System WebView နှင့် စက်စွမ်းဆောင်ရည်ပေါ်မူတည်၍ စမ်းသပ်ရန် လိုအပ်သည်။
 - အထူးသဖြင့် ပစ္စည်း 1 မျိုး၊ 3 မျိုး၊ 5 မျိုး၊ 10 မျိုးနှင့် 20 မျိုးဖြင့် စမ်းသပ်ပါ။ JPG ထဲတွင် အပေါ်ပိုင်း၊ အောက်ပိုင်းနှင့် စုစုပေါင်းအပိုင်း အပြည့်ပါမပါ စစ်ဆေးပါ။
@@ -400,8 +400,8 @@ Private Repository: \`c0ff33py/VoucherMarker-Android\`
 | Gradle | 8.9 |
 | Minimum Android | API 26 (Android 8.0) |
 | Application ID | \`com.rainsunkist.vouchermaker\` |
-| Version Name | \\`1.0.9\\` |
-| Version Code | \\`10\\` |
+| Version Name | `1.0.9` |
+| Version Code | `10` |
 
 ## Project Structure
 
@@ -500,5 +500,5 @@ App data is stored locally on the Android device. There is no automatic cloud sy
 
 ## JPG export testing
 
-Version 1.0.9 uses Android's native \\`WebView.capturePicture()\\` path and crops the captured Picture to the measured voucher height. A successful GitHub Actions build does not prove that every Android device/WebView produces a complete image. Test short and long vouchers on the target device, including both modes, Myanmar text, a logo and different themes.
+Version 1.0.9 uses Android's native `WebView.capturePicture()` path and crops the captured Picture to the measured voucher height. A successful GitHub Actions build does not prove that every Android device/WebView produces a complete image. Test short and long vouchers on the target device, including both modes, Myanmar text, a logo and different themes.
 
