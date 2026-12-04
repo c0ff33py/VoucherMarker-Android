@@ -920,7 +920,10 @@ function capturePaperWithAndroid(filename){
         const makeCss=height=>`
           @page{size:${width}px ${height}px;margin:0}
           html,body{margin:0!important;padding:0!important;width:${width}px!important;min-width:${width}px!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}
-          body.__nativeVoucherCapture .wrap{display:block!important;position:static!important;left:auto!important;top:auto!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+          /* Remove app-shell content inset: the captured Picture is only viewport-wide. */
+          body.__nativeVoucherCapture .app-main{display:block!important;position:static!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;margin:0!important;padding:0!important;overflow:visible!important}
+          body.__nativeVoucherCapture #voucherView{display:block!important;position:static!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;margin:0!important;padding:0!important;overflow:visible!important}
+          body.__nativeVoucherCapture .wrap{display:block!important;position:static!important;left:0!important;top:0!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
           body.__nativeVoucherCapture #paper{display:block!important;position:static!important;left:auto!important;top:auto!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;height:auto!important;min-height:0!important;margin:0!important;transform:none!important;overflow:visible!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
           body.__nativeVoucherCapture #paper *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
           body.__nativeVoucherCapture #paper .cal,body.__nativeVoucherCapture #paper .del{display:none!important}
