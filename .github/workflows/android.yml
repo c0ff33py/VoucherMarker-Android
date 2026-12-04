@@ -60,6 +60,10 @@ jobs:
           grep -q 'const minimum=mode.*10:3' app/src/main/assets/index.html
           grep -q 'ensureModeRows();' app/src/main/assets/index.html
           grep -q 'width:132px!important' app/src/main/assets/index.html
+          grep -q 'Voucher Maker 1.1.0 Modern Orange UI' app/src/main/assets/index.html
+          grep -q 'class="paper-watermark"' app/src/main/assets/index.html
+          grep -q 'function switchTab(tab)' app/src/main/assets/index.html
+          grep -q 'function renderDashboard()' app/src/main/assets/index.html
           grep -q 'function buildAutoBatchFromDealerRows' app/src/main/assets/index.html
           grep -q 'activeCustomer=explicitName' app/src/main/assets/index.html
           grep -q 'function autoProductGroups' app/src/main/assets/index.html
