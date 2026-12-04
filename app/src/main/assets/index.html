@@ -210,6 +210,37 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 @media(min-width:600px){.app-main{padding:22px 22px 26px}.quick-card{min-height:136px}.app-header{padding-left:22px;padding-right:22px}}
 @media(max-width:380px){.app-main{padding-left:12px;padding-right:12px}.overview-total{font-size:24px}.action-button{font-size:10px}.recent-amount{font-size:11px}}
 
+
+/* ---------- Editable invoice watermark settings ---------- */
+.watermark-settings{padding:16px!important}
+.wm-panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.wm-panel-heading b{font-size:15px}.wm-panel-heading small,.wm-logo-row small,.wm-toggle small{display:block;color:var(--app-muted);font-size:10px;margin-top:3px}
+.wm-live-mark{width:38px;height:38px;border-radius:12px;background:var(--app-orange-soft);color:var(--m);display:grid;place-items:center;font:700 17px Arial}
+.wm-toggle,.wm-logo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--app-line)}
+.wm-toggle b,.wm-logo-row b{font-size:12px}
+.wm-toggle input{width:20px;height:20px;accent-color:var(--m)}
+.wm-field{display:flex;flex-direction:column;gap:7px;padding:10px 0;border-top:1px solid var(--app-line)}
+.wm-field>label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--app-ink);font-weight:700}
+.wm-field>label strong{color:var(--m);font:700 11px Arial}
+.wm-field input[type=text],.wm-field select{width:100%;min-height:42px;border:1px solid var(--app-line);border-radius:10px;padding:9px 11px;background:#fafbf9;color:var(--app-ink);font:13px inherit}
+.wm-field input[type=range]{width:100%;accent-color:var(--m)}
+.wm-logo-row{display:none}
+.wm-pick-logo{padding:8px 11px;border-radius:9px;background:var(--app-orange-soft);border:1px solid #f3d8c5;color:var(--m);font-size:11px}
+.wm-preview-wrap{background:#f4f5f2;border-radius:12px;padding:10px;margin:8px 0}
+.wm-preview-wrap>small{font-size:10px;color:var(--app-muted)}
+.wm-preview{height:90px;background:#fff;border:1px solid #f1a36e;border-radius:8px;display:grid;place-items:center;overflow:hidden;position:relative;margin-top:7px}
+.wm-preview span{font:700 22px Arial,sans-serif;color:var(--m);opacity:.075;white-space:nowrap}
+.wm-preview.diagonal span{transform:rotate(-28deg)}
+.wm-preview img{width:100px;height:64px;object-fit:contain}
+.wm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.wm-actions button{min-height:42px;border-radius:11px;font-size:12px}
+.wm-reset{background:#fff;border:1px solid var(--app-line);color:#59645c}
+.wm-save{background:var(--m);border:1px solid var(--m);color:#fff}
+.wm-help{font-size:10px;color:var(--app-muted);line-height:1.5;margin:10px 0 0}
+#paper .paper-watermark{display:block}
+#paper .paper-watermark img{display:block;width:100%;height:100%;object-fit:contain}
+#paper .paper-watermark.diagonal{transform:translate(-50%,-50%) rotate(-28deg)}
+
 </style>
 </head>
 <body>
@@ -277,9 +308,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         <button type="button" class="more-item" onclick="openMorePanel('mgr')"><span class="more-symbol">▦</span><span><strong>စာရင်းစီမံ</strong><small>Customer, Product နဲ့ Dealer စာရင်းများ</small></span><b>›</b></button>
         <button type="button" class="more-item" onclick="backup()"><span class="more-symbol">⇩</span><span><strong>Backup သိမ်းမယ်</strong><small>App Data ကို JSON ဖိုင်အဖြစ် သိမ်းရန်</small></span><b>›</b></button>
         <button type="button" class="more-item" onclick="openMorePanel('themePanel')"><span class="more-symbol">◉</span><span><strong>အရောင်ပြောင်း</strong><small>App Interface အရောင်ရွေးရန်</small></span><b>›</b></button>
+        <button type="button" class="more-item" onclick="openMorePanel('watermarkPanel')"><span class="more-symbol">W</span><span><strong>Watermark Settings</strong><small>စာသား၊ Logo၊ အလင်း၊ အရွယ်အစားနှင့် နေရာ</small></span><b>›</b></button>
         <div class="more-item logo-item"><span class="more-symbol">▣</span><span><strong>လုပ်ငန်း Logo</strong><small>Invoice မှာ အသုံးပြုမည့် Logo ရွေးပါ</small></span><span id="logoPickerSlot"></span></div>
       </div>
       <div id="morePanelContent"></div>
+      <div class="panel watermark-settings" id="watermarkPanel">
+  <div class="wm-panel-heading"><div><b>Watermark Settings</b><small>Invoice နောက်ခံ Watermark ကို စိတ်ကြိုက်ပြင်ပါ</small></div><span class="wm-live-mark">W</span></div>
+  <label class="wm-toggle"><span><b>Watermark ဖွင့်ထားမယ်</b><small>ပိတ်ထားလျှင် JPG မှာလည်း မပါဝင်ပါ</small></span><input id="wmEnabled" type="checkbox"></label>
+  <div class="wm-field"><label for="wmType">Watermark အမျိုးအစား</label><select id="wmType"><option value="text">စာသား (Text)</option><option value="logo">Logo ပုံ</option></select></div>
+  <div class="wm-field" id="wmTextField"><label for="wmText">Watermark စာသား</label><input id="wmText" type="text" maxlength="40" placeholder="ဥပမာ - VOUCHER MAKER"></div>
+  <div class="wm-logo-row" id="wmLogoField"><div><b>Logo ပုံ</b><small>More ထဲက လုပ်ငန်း Logo ကို အသုံးပြုမယ်</small></div><button type="button" class="wm-pick-logo" onclick="document.getElementById('lg').click()">Logo ရွေးရန်</button></div>
+  <div class="wm-field"><label for="wmOpacity">အလင်းအမှောင် <strong id="wmOpacityValue">7.5%</strong></label><input id="wmOpacity" type="range" min="1" max="20" step="0.5" value="7.5"></div>
+  <div class="wm-field"><label for="wmSize">အရွယ်အစား <strong id="wmSizeValue">30 px</strong></label><input id="wmSize" type="range" min="18" max="80" step="1" value="30"></div>
+  <div class="wm-field"><label for="wmPosition">နေရာချထားမှု</label><select id="wmPosition"><option value="center">အလယ်ဗဟို (Center)</option><option value="diagonal">စောင်းထားမယ် (Diagonal)</option></select></div>
+  <div class="wm-preview-wrap"><small>Preview</small><div id="wmPreview" class="wm-preview"><span>VOUCHER MAKER</span></div></div>
+  <div class="wm-actions"><button type="button" class="wm-reset" onclick="resetWatermarkSettings()">မူလအတိုင်း ပြန်ထားမယ်</button><button type="button" class="wm-save" onclick="saveWatermarkSettings()">သိမ်းမယ်</button></div>
+  <p class="wm-help">မှတ်ချက် - Logo အမျိုးအစားရွေးထားလျှင် More ထဲရှိ လုပ်ငန်း Logo ကို Watermark အဖြစ် အသုံးပြုပါမည်။</p>
+</div>
       <div class="offline-note"><strong>Offline App</strong><span>သင့်စာရင်းများကို ဒီဖုန်းထဲမှာသာ သိမ်းထားပါတယ်။ ပုံမှန် Backup လုပ်ထားပါ။</span></div>
     </section>
   </main>
@@ -635,7 +680,7 @@ function fillMgr(){
 }
 function togglePanel(id){
   const p=$(id),open=p.style.display!=='block';
-  ['mgr','hist','themePanel','autoPanel','monthlyPanel'].forEach(x=>$(x).style.display='none');
+  ['mgr','hist','themePanel','watermarkPanel','autoPanel','monthlyPanel'].forEach(x=>$(x).style.display='none');
   if(!open)return;
   p.style.display='block';
   if(id==='mgr')fillMgr();else if(id==='hist')renderHist();else if(id==='monthlyPanel')renderMonthlySummary();
@@ -832,7 +877,7 @@ $('lg').onchange=e=>{
     const s=Math.min(1,256/Math.max(img.width,img.height)),c=document.createElement('canvas');
     c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    const d=c.toDataURL('image/jpeg',.88);$('logo').src=d;store.set('logo',d);URL.revokeObjectURL(url);
+    const d=c.toDataURL('image/jpeg',.88);$('logo').src=d;store.set('logo',d);if(typeof applyWatermark==='function'){applyWatermark();refreshWatermarkControls()}URL.revokeObjectURL(url);
   };
   img.onerror=()=>alert('ပုံကို ဖတ်မရပါ');
   img.src=url;e.target.value='';
@@ -1275,10 +1320,10 @@ function switchTab(tab){
   if(tab==='home')renderDashboard();
   if(tab==='history')openHistoryPanel(window.activeHistoryPanel||'hist');
   if(tab==='more'){
-    ['mgr','themePanel'].forEach(id=>$(id).style.display='none');
+    ['mgr','themePanel','watermarkPanel'].forEach(id=>$(id).style.display='none');
   }
   if(tab==='voucher'){
-    ['mgr','hist','themePanel','monthlyPanel'].forEach(id=>$(id).style.display='none');
+    ['mgr','hist','themePanel','watermarkPanel','monthlyPanel'].forEach(id=>$(id).style.display='none');
   }
   window.scrollTo(0,0);
 }
@@ -1288,7 +1333,7 @@ function setModeFromUI(m){
 }
 function openHistoryPanel(id){
   window.activeHistoryPanel=id;
-  ['mgr','hist','themePanel','autoPanel','monthlyPanel'].forEach(x=>$(x).style.display='none');
+  ['mgr','hist','themePanel','watermarkPanel','autoPanel','monthlyPanel'].forEach(x=>$(x).style.display='none');
   $(id).style.display='block';
   $('historyInvoicesTab').classList.toggle('active',id==='hist');
   $('historyMonthlyTab').classList.toggle('active',id==='monthlyPanel');
@@ -1322,6 +1367,74 @@ function renderDashboard(){
     return '<div class="recent-row"><div><div class="recent-name">'+esc(r.name||'အမည်မရှိ')+'</div><div class="recent-meta">'+esc(r.date||'')+' · '+modeLabel+' · INV-'+esc(r.no||'')+'</div></div><div class="recent-amount">'+amount+'</div></div>';
   }).join(''):'<div class="empty-state">မှတ်တမ်း မရှိသေးပါ။<br>ပထမဆုံး ပြေစာတစ်စောင် စတင်ပြုလုပ်ပါ။</div>';
 }
+
+/* ---------- Watermark preferences (offline persistent) ---------- */
+const WATERMARK_KEY='watermarkSettings';
+const WATERMARK_DEFAULTS={enabled:true,type:'text',text:'VOUCHER MAKER',opacity:7.5,size:30,position:'center'};
+function getWatermarkSettings(){
+  const saved=store.get(WATERMARK_KEY,{});
+  return {...WATERMARK_DEFAULTS,...(saved&&typeof saved==='object'?saved:{})};
+}
+function applyWatermark(){
+  const cfg=getWatermarkSettings(),node=document.querySelector('#paper .paper-watermark');
+  if(!node)return;
+  node.classList.toggle('diagonal',cfg.position==='diagonal');
+  node.style.display=cfg.enabled?'block':'none';
+  node.style.opacity=String(Math.max(0.01,Math.min(0.2,Number(cfg.opacity)/100)));
+  node.style.fontSize=Math.max(18,Math.min(80,Number(cfg.size)))+'px';
+  node.style.width=cfg.position==='diagonal'?'82%':'76%';
+  node.style.height='auto';
+  node.style.textAlign='center';
+  if(cfg.type==='logo'){
+    const logo=store.get('logo','');
+    node.innerHTML=logo?'<img alt="" src="'+logo.replace(/"/g,'&quot;')+'">':'<span>Logo မရှိသေးပါ</span>';
+    node.style.color='var(--m)';
+  }else{
+    node.textContent=String(cfg.text||'VOUCHER MAKER').slice(0,40);
+    node.style.color='var(--m)';
+  }
+}
+function refreshWatermarkControls(){
+  const c=getWatermarkSettings();
+  if(!$('wmEnabled'))return;
+  $('wmEnabled').checked=!!c.enabled;
+  $('wmType').value=c.type==='logo'?'logo':'text';
+  $('wmText').value=c.text||'';
+  $('wmOpacity').value=c.opacity;
+  $('wmSize').value=c.size;
+  $('wmPosition').value=c.position==='diagonal'?'diagonal':'center';
+  $('wmOpacityValue').textContent=Number(c.opacity)+'%';
+  $('wmSizeValue').textContent=Number(c.size)+' px';
+  $('wmTextField').style.display=c.type==='logo'?'none':'flex';
+  $('wmLogoField').style.display=c.type==='logo'?'flex':'none';
+  const preview=$('wmPreview');preview.classList.toggle('diagonal',c.position==='diagonal');
+  preview.innerHTML=c.type==='logo'?(store.get('logo','')?'<img alt="" src="'+store.get('logo','')+'">':'<span>Logo မရှိသေးပါ</span>'):'<span></span>';
+  if(c.type==='text')preview.querySelector('span').textContent=c.text||'VOUCHER MAKER';
+  const mark=preview.querySelector('span')||preview.querySelector('img');
+  if(mark){mark.style.opacity=String(Number(c.opacity)/100);if(mark.tagName==='SPAN')mark.style.fontSize=Math.max(12,Math.min(42,Number(c.size)*.7))+'px'}
+}
+function readWatermarkControls(){
+  return {enabled:$('wmEnabled').checked,type:$('wmType').value,text:$('wmText').value.trim()||'VOUCHER MAKER',
+    opacity:Number($('wmOpacity').value),size:Number($('wmSize').value),position:$('wmPosition').value};
+}
+function saveWatermarkSettings(){
+  const cfg=readWatermarkControls();
+  if(cfg.type==='logo'&&!store.get('logo','')){alert('Logo မရွေးရသေးပါ။ More ထဲက လုပ်ငန်း Logo ကို အရင်ရွေးပါ။');return}
+  if(!store.set(WATERMARK_KEY,cfg)){alert('Setting သိမ်းမရပါ။ ဖုန်း Storage ကို စစ်ပါ။');return}
+  applyWatermark();refreshWatermarkControls();toast('Watermark Setting သိမ်းပြီးပါပြီ');
+}
+function resetWatermarkSettings(){
+  if(!confirm('Watermark ကို မူလအတိုင်း ပြန်ထားမလား?'))return;
+  store.set(WATERMARK_KEY,WATERMARK_DEFAULTS);refreshWatermarkControls();applyWatermark();toast('မူလ Watermark ပြန်ထားပြီးပါပြီ');
+}
+function bindWatermarkControls(){
+  ['wmEnabled','wmType','wmText','wmOpacity','wmSize','wmPosition'].forEach(id=>{
+    const el=$(id);if(!el)return;
+    el.addEventListener('input',()=>{if(id==='wmOpacity')$('wmOpacityValue').textContent=el.value+'%';if(id==='wmSize')$('wmSizeValue').textContent=el.value+' px';if(id==='wmType'){const c=readWatermarkControls();$('wmTextField').style.display=c.type==='logo'?'none':'flex';$('wmLogoField').style.display=c.type==='logo'?'flex':'none'}});
+    el.addEventListener('change',()=>{const c=readWatermarkControls();const preview=$('wmPreview');preview.classList.toggle('diagonal',c.position==='diagonal');if(c.type==='text'){preview.innerHTML='<span></span>';const sp=preview.querySelector('span');sp.textContent=c.text;sp.style.opacity=c.opacity/100;sp.style.fontSize=Math.max(12,Math.min(42,c.size*.7))+'px'}else{const logo=store.get('logo','');preview.innerHTML=logo?'<img alt="" src="'+logo+'">':'<span>Logo မရှိသေးပါ</span>'}});
+  });
+}
+
 function initModernUI(){
   const legacy=document.querySelector('.bar');
   if(legacy)legacy.style.display='none';
@@ -1332,6 +1445,10 @@ function initModernUI(){
   $('historyContent').appendChild($('monthlyPanel'));
   $('morePanelContent').appendChild($('mgr'));
   $('morePanelContent').appendChild($('themePanel'));
+  $('morePanelContent').appendChild($('watermarkPanel'));
+  bindWatermarkControls();
+  refreshWatermarkControls();
+  applyWatermark();
   const logoLabel=legacy&&legacy.querySelector('label.btn.alt');
   if(logoLabel)$('logoPickerSlot').appendChild(logoLabel);
   const now=new Date();
