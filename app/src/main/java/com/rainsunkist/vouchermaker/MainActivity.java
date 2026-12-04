@@ -55,14 +55,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.rgb(139, 26, 26));
+        getWindow().setStatusBarColor(Color.rgb(232, 117, 36));
         getWindow().setNavigationBarColor(Color.WHITE);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         // Must be enabled before the first WebView is created; needed for whole-document draw.
         WebView.enableSlowWholeDocumentDraw();
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.rgb(238, 238, 238));
+        webView.setBackgroundColor(Color.rgb(245, 246, 244));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
 
