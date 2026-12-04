@@ -1,13 +1,37 @@
 # Voucher Maker Android — မြန်မာအသုံးပြုနည်း + English Guide
 
-**လက်ရှိ Version:** 1.0.9  
-**Version Code:** 10  
+**လက်ရှိ Version:** 1.1.0  
+**Version Code:** 11  
 **Application ID:** \`com.rainsunkist.vouchermaker\`  
 **အသုံးပြုရန်:** Android 8.0 (API 26) နှင့်အထက်
 
 Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်းများ ပြုလုပ်ရန် အသုံးပြုနိုင်သော Offline Android App ဖြစ်သည်။ Customer / Product / Dealer စာရင်းများ၊ Invoice မှတ်တမ်း၊ လချုပ်စာရင်း၊ Modern Orange Invoice Border၊ JPG / CSV ထုတ်ခြင်း၊ JSON Backup / Restore နှင့် Interface အရောင်ပြောင်းခြင်းတို့ ပါဝင်သည်။
 
 > **အရေးကြီး:** App ကို ဖယ်ရှားခြင်း (Uninstall) သို့မဟုတ် App Data ရှင်းခြင်းမလုပ်မီ \`စာရင်းစီမံ → Backup သိမ်းမယ်\` ကို အရင်လုပ်ပါ။ Backup မရှိပါက ဖုန်းထဲတွင် သိမ်းထားသောစာရင်းများ ပျောက်ဆုံးနိုင်သည်။
+
+## Version 1.1.0 — Modern Orange UI/UX နှင့် Invoice Watermark
+
+### မြန်မာလို
+
+1. App ပင်မမျက်နှာပြင်ကို **Modern Orange** UI အသစ်ဖြင့် ပြင်ဆင်ထားသည်။ Dashboard, Voucher Entry, History နှင့် More ဟူသော Bottom Navigation ၄ ခု ပါဝင်သည်။
+2. Dashboard တွင် လက်ရှိလအလိုက် သိမ်းထားသော Customer Sales၊ Dealer Purchases၊ အရောင်းအဝယ်ကွာခြားချက်နှင့် နောက်ဆုံး Invoice များကို ပြသည်။
+3. Customer Voucher နှင့် Dealer List ကို Voucher စာမျက်နှာတစ်ခုတည်းမှ Mode ပြောင်း၍ ဆက်လက်အသုံးပြုနိုင်သည်။ ရှိပြီးသား row handling၊ Dealer Draft Preservation နှင့် Customer Shared List Logic များကို ဆက်လက်ထိန်းသိမ်းထားသည်။
+4. History နှင့် Monthly Summary ကို သီးခြား Tab များဖြင့် ကြည့်နိုင်သည်။ CSV Export နှင့် အခြားစာရင်းစီမံလုပ်ဆောင်ချက်များကို မဖယ်ရှားထားပါ။
+5. More စာမျက်နှာတွင် Customer/Product/Dealer စာရင်းစီမံမှု၊ Backup/Restore၊ Theme Color နှင့် Logo ရွေးချယ်မှုများကို စုစည်းထားသည်။
+6. Invoice တွင် **VOUCHER MAKER** Faded Watermark ကို အလယ်ဗဟိုနောက်ခံအဖြစ် ထည့်ထားပြီး JPG Export တွင်လည်း ပါဝင်စေရန် ပြင်ဆင်ထားသည်။ Orange Full Border ကို ဆက်လက်အသုံးပြုသည်။
+7. Android Status Bar နှင့် App Background ကို Orange UI အရောင်နှင့် ကိုက်ညီအောင် ပြင်ထားသည်။
+8. UI/UX ကိုသာ ပြောင်းထားပြီး Offline Data Storage၊ JPG Native Export၊ CSV၊ Monthly Summary၊ Auto Generate၊ JSON Backup/Restore နှင့် Customer/Dealer စာရင်း Logic များကို ဆက်လက်အသုံးပြုသည်။
+
+### English
+
+- Reworked the mobile interface with a Modern Orange dashboard and four bottom-navigation destinations: Home, Voucher, History, and More.
+- The dashboard shows current-month sales, purchases, sales-minus-purchases difference, invoice count, and recent saved invoices.
+- Customer Voucher and Dealer List remain available from a shared voucher-entry screen with a mode switch.
+- History and Monthly Summary have separate tabs; existing CSV export and list-management workflows remain available.
+- Centralized list management, backup/restore, theme color, and logo selection under More.
+- Added a subtle centered “VOUCHER MAKER” watermark behind invoice content; it is part of the invoice DOM and included in JPG export.
+- Updated Android system-bar and WebView background colors to match the orange interface.
+- Preserved offline storage, native JPG export, CSV, monthly summaries, dealer-to-customer auto generation, and existing customer/dealer data logic.
 
 ## Version 1.0.9 — လချုပ်စာရင်း၊ Orange Invoice Border နှင့် Shared Customer List
 
@@ -400,8 +424,8 @@ Private Repository: \`c0ff33py/VoucherMarker-Android\`
 | Gradle | 8.9 |
 | Minimum Android | API 26 (Android 8.0) |
 | Application ID | \`com.rainsunkist.vouchermaker\` |
-| Version Name | `1.0.9` |
-| Version Code | `10` |
+| Version Name | `1.1.0` |
+| Version Code | `11` |
 
 ## Project Structure
 
