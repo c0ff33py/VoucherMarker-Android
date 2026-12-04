@@ -943,7 +943,10 @@ function capturePaperWithAndroid(filename){
         await nextPaint();
         // Measure again after print CSS has been applied, then request one native full-page PDF.
         finalHeight=Math.ceil(Math.max(paper.offsetHeight,paper.scrollHeight,paper.getBoundingClientRect().height));
-        AndroidBridge.captureVoucher(filename,width,finalHeight);
+        const rect=paper.getBoundingClientRect();
+        const cropLeft=rect.left+window.scrollX;
+        const cropTop=rect.top+window.scrollY;
+        AndroidBridge.captureVoucher(filename,width,finalHeight,cropLeft,cropTop);
       }catch(err){cleanup();reject(err)}
     })();
   });
