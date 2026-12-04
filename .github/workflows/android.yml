@@ -86,6 +86,8 @@ jobs:
           grep -q 'cropWidth' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           grep -q 'captureVoucher(filename,width,finalHeight,cropLeft,cropTop)' app/src/main/assets/index.html
           grep -q 'voucherView.classList.add' app/src/main/assets/index.html
+          grep -q 'body.__nativeVoucherCapture .app-main' app/src/main/assets/index.html
+          grep -q 'body.__nativeVoucherCapture #voucherView' app/src/main/assets/index.html
           grep -q 'View ကို ပြသပြီးနောက်တိုင်းတာ' app/src/main/assets/index.html
           ! grep -q 'body.__nativeVoucherCapture>\*:not(.wrap)' app/src/main/assets/index.html
           ! grep -q 'ratioError' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
