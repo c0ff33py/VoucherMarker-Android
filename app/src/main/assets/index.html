@@ -889,47 +889,45 @@ function capturePaperWithAndroid(filename){
     if(!window.AndroidBridge||typeof AndroidBridge.captureVoucher!=='function'){
       reject(new Error('Android native JPG renderer မရနိုင်ပါ'));return;
     }
-    const paper=$('paper');
+    const paper=$('paper'),voucherView=$('voucherView');
+    const wasActive=!!(voucherView&&voucherView.classList.contains('active'));
+    const oldViewDisplay=voucherView?voucherView.style.display:'';
     const oldX=window.scrollX,oldY=window.scrollY;
-    const width=Math.ceil(Math.max(paper.offsetWidth,paper.scrollWidth,paper.getBoundingClientRect().width));
-    if(width<100||width>3000){reject(new Error('Voucher အကျယ် မမှန်ပါ: '+width));return;}
+    if(voucherView){voucherView.classList.add('active');voucherView.style.display='block'}
     const style=document.createElement('style');
     style.id='__nativeVoucherPrintStyle';
-    const makeCss=height=>`
-      @page{size:${width}px ${height}px;margin:0}
-      html,body{margin:0!important;padding:0!important;width:${width}px!important;min-width:${width}px!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}
-      body.__nativeVoucherCapture>*:not(.wrap){display:none!important}
-      body.__nativeVoucherCapture .wrap{display:block!important;position:static!important;left:auto!important;top:auto!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
-      body.__nativeVoucherCapture #paper{display:block!important;position:static!important;left:auto!important;top:auto!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;height:auto!important;min-height:0!important;margin:0!important;transform:none!important;overflow:visible!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-      body.__nativeVoucherCapture #paper *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-      body.__nativeVoucherCapture #paper .cal,body.__nativeVoucherCapture #paper .del{display:none!important}
-      body.__nativeVoucherCapture .wrap{break-inside:avoid!important;page-break-inside:avoid!important}
-    `;
-    style.textContent=makeCss(Math.ceil(Math.max(paper.offsetHeight,paper.scrollHeight,100)));
-    document.head.appendChild(style);
-    document.body.classList.add('__nativeVoucherCapture');
-    window.scrollTo(0,0);
     let finished=false;
     const cleanup=()=>{
       if(finished)return;finished=true;
       if(window.__nativeVoucherCaptureTimer)clearTimeout(window.__nativeVoucherCaptureTimer);
-      delete window.__nativeVoucherCaptureTimer;
-      delete window.__nativeVoucherCaptureResult;
-      document.body.classList.remove('__nativeVoucherCapture');
-      style.remove();
+      delete window.__nativeVoucherCaptureTimer;delete window.__nativeVoucherCaptureResult;
+      document.body.classList.remove('__nativeVoucherCapture');style.remove();
+      if(voucherView){if(!wasActive)voucherView.classList.remove('active');voucherView.style.display=oldViewDisplay}
       window.scrollTo(oldX,oldY);
     };
+    const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     window.__nativeVoucherCaptureResult=(ok,message)=>{
-      cleanup();
-      if(ok)resolve(message||'JPG သိမ်းပြီးပါပြီ');
-      else reject(new Error(message||'Android မှ JPG သိမ်းမရပါ'));
+      cleanup();if(ok)resolve(message||'JPG သိမ်းပြီးပါပြီ');else reject(new Error(message||'Android မှ JPG သိမ်းမရပါ'));
     };
     window.__nativeVoucherCaptureTimer=setTimeout(()=>{
       cleanup();reject(new Error('Voucher တစ်မျက်နှာလုံးကို Render လုပ်ရန် အချိန်ကျော်သွားပါသည်။ ထပ်စမ်းမီ စာရင်းအတန်းအရေအတွက်ကို စစ်ပါ'));
     },90000);
-    const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     (async()=>{
       try{
+        await nextPaint();
+        const width=Math.ceil(Math.max(paper.offsetWidth,paper.scrollWidth,paper.getBoundingClientRect().width));
+        if(width<100||width>3000)throw new Error('Voucher အကျယ် မမှန်ပါ: '+width+' (View ကို ပြသပြီးနောက်တိုင်းတာ)');
+        const makeCss=height=>`
+          @page{size:${width}px ${height}px;margin:0}
+          html,body{margin:0!important;padding:0!important;width:${width}px!important;min-width:${width}px!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}
+          body.__nativeVoucherCapture .wrap{display:block!important;position:static!important;left:auto!important;top:auto!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+          body.__nativeVoucherCapture #paper{display:block!important;position:static!important;left:auto!important;top:auto!important;width:${width}px!important;max-width:none!important;min-width:${width}px!important;height:auto!important;min-height:0!important;margin:0!important;transform:none!important;overflow:visible!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+          body.__nativeVoucherCapture #paper *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+          body.__nativeVoucherCapture #paper .cal,body.__nativeVoucherCapture #paper .del{display:none!important}
+          body.__nativeVoucherCapture .wrap{break-inside:avoid!important;page-break-inside:avoid!important}
+        `;
+        style.textContent=makeCss(Math.ceil(Math.max(paper.offsetHeight,paper.scrollHeight,100)));
+        document.head.appendChild(style);document.body.classList.add('__nativeVoucherCapture');window.scrollTo(0,0);
         if(document.fonts&&document.fonts.ready)await document.fonts.ready;
         const images=Array.from(paper.querySelectorAll('img'));
         await Promise.all(images.map(async img=>{
@@ -939,14 +937,10 @@ function capturePaperWithAndroid(filename){
         await nextPaint();
         let finalHeight=Math.ceil(Math.max(paper.offsetHeight,paper.scrollHeight,paper.getBoundingClientRect().height));
         if(finalHeight<100||finalHeight>20000)throw new Error('Voucher အမြင့် မမှန်ပါ: '+finalHeight);
-        style.textContent=makeCss(finalHeight);
-        await nextPaint();
-        // Measure again after print CSS has been applied, then request one native full-page PDF.
+        style.textContent=makeCss(finalHeight);await nextPaint();
         finalHeight=Math.ceil(Math.max(paper.offsetHeight,paper.scrollHeight,paper.getBoundingClientRect().height));
         const rect=paper.getBoundingClientRect();
-        const cropLeft=rect.left+window.scrollX;
-        const cropTop=rect.top+window.scrollY;
-        AndroidBridge.captureVoucher(filename,width,finalHeight,cropLeft,cropTop);
+        AndroidBridge.captureVoucher(filename,width,finalHeight,rect.left+window.scrollX,rect.top+window.scrollY);
       }catch(err){cleanup();reject(err)}
     })();
   });
