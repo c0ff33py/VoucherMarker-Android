@@ -1,13 +1,20 @@
 # Voucher Maker Android — မြန်မာအသုံးပြုနည်း + English Guide
 
-**လက်ရှိ Version:** 1.1.1  
-**Version Code:** 12  
+**လက်ရှိ Version:** 1.1.2  
+**Version Code:** 13  
 **Application ID:** \`com.rainsunkist.vouchermaker\`  
 **အသုံးပြုရန်:** Android 8.0 (API 26) နှင့်အထက်
 
 Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်းများ ပြုလုပ်ရန် အသုံးပြုနိုင်သော Offline Android App ဖြစ်သည်။ Customer / Product / Dealer စာရင်းများ၊ Invoice မှတ်တမ်း၊ လချုပ်စာရင်း၊ Modern Orange Invoice Border၊ JPG / CSV ထုတ်ခြင်း၊ JSON Backup / Restore နှင့် Interface အရောင်ပြောင်းခြင်းတို့ ပါဝင်သည်။
 
 > **အရေးကြီး:** App ကို ဖယ်ရှားခြင်း (Uninstall) သို့မဟုတ် App Data ရှင်းခြင်းမလုပ်မီ \`စာရင်းစီမံ → Backup သိမ်းမယ်\` ကို အရင်လုပ်ပါ။ Backup မရှိပါက ဖုန်းထဲတွင် သိမ်းထားသောစာရင်းများ ပျောက်ဆုံးနိုင်သည်။
+
+## Version 1.1.2 — Exact JPG Export Dimensions
+
+- Fixed native Android JPG export to crop both width and height from the measured invoice rectangle, rather than using the entire WebView Picture width.
+- The Android bridge now receives the voucher's measured CSS left/top/width/height and converts all four bounds to Picture pixels.
+- The resulting bitmap dimensions are calculated from the cropped voucher rectangle and scaled within the export side/pixel limits.
+- This prevents extra viewport/document space from being included in the JPG and avoids incorrect image proportions when the WebView viewport differs from the voucher width.
 
 ## Version 1.1.1 — Editable Watermark Settings
 
@@ -442,8 +449,8 @@ Private Repository: \`c0ff33py/VoucherMarker-Android\`
 | Gradle | 8.9 |
 | Minimum Android | API 26 (Android 8.0) |
 | Application ID | \`com.rainsunkist.vouchermaker\` |
-| Version Name | `1.1.1` |
-| Version Code | `12` |
+| Version Name | `1.1.2` |
+| Version Code | `13` |
 
 ## Project Structure
 
