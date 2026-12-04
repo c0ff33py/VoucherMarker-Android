@@ -1,13 +1,31 @@
 # Voucher Maker Android — မြန်မာအသုံးပြုနည်း + English Guide
 
-**လက်ရှိ Version:** 1.1.0  
-**Version Code:** 11  
+**လက်ရှိ Version:** 1.1.1  
+**Version Code:** 12  
 **Application ID:** \`com.rainsunkist.vouchermaker\`  
 **အသုံးပြုရန်:** Android 8.0 (API 26) နှင့်အထက်
 
 Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်းများ ပြုလုပ်ရန် အသုံးပြုနိုင်သော Offline Android App ဖြစ်သည်။ Customer / Product / Dealer စာရင်းများ၊ Invoice မှတ်တမ်း၊ လချုပ်စာရင်း၊ Modern Orange Invoice Border၊ JPG / CSV ထုတ်ခြင်း၊ JSON Backup / Restore နှင့် Interface အရောင်ပြောင်းခြင်းတို့ ပါဝင်သည်။
 
 > **အရေးကြီး:** App ကို ဖယ်ရှားခြင်း (Uninstall) သို့မဟုတ် App Data ရှင်းခြင်းမလုပ်မီ \`စာရင်းစီမံ → Backup သိမ်းမယ်\` ကို အရင်လုပ်ပါ။ Backup မရှိပါက ဖုန်းထဲတွင် သိမ်းထားသောစာရင်းများ ပျောက်ဆုံးနိုင်သည်။
+
+## Version 1.1.1 — Editable Watermark Settings
+
+### မြန်မာလို
+
+1. **More → Watermark Settings** မှ Invoice Watermark ကို App ထဲကနေ စိတ်ကြိုက်ပြင်နိုင်သည်။
+2. Watermark ကို Text သို့မဟုတ် Logo အဖြစ် ရွေးချယ်နိုင်သည်။ Logo Mode သည် More ထဲရှိ လုပ်ငန်း Logo ကို အသုံးပြုသည်။
+3. Watermark စာသားကို ကိုယ်တိုင်ပြင်နိုင်ပြီး Opacity ကို 1% မှ 20%၊ Size ကို 18px မှ 80px အတွင်း ချိန်နိုင်သည်။
+4. Position ကို Center သို့မဟုတ် Diagonal ရွေးနိုင်ပြီး Show/Hide လုပ်နိုင်သည်။
+5. Save နှိပ်သည့်အခါ Setting များကို ဖုန်း၏ Local Storage ထဲတွင် သိမ်းထားပြီး နောက်တစ်ကြိမ် App ဖွင့်သည့်အခါ ပြန်အသုံးပြုသည်။
+6. Watermark သည် Invoice Preview နှင့် JPG Export နှစ်ခုလုံးတွင် အသုံးပြုသည်။ Reset လုပ်လျှင် မူလ VOUCHER MAKER Text၊ 7.5% Opacity၊ 30px၊ Center Position သို့ ပြန်ရောက်မည်။
+
+### English
+
+- Added More → Watermark Settings for editable invoice watermarks.
+- Supports Text and Logo modes, custom text, 1–20% opacity, 18–80px size, Center/Diagonal position, and Show/Hide.
+- Preferences persist in local storage and apply to both invoice preview and JPG export.
+- Reset restores the default VOUCHER MAKER watermark at 7.5% opacity, 30px, centered.
 
 ## Version 1.1.0 — Modern Orange UI/UX နှင့် Invoice Watermark
 
@@ -424,8 +442,8 @@ Private Repository: \`c0ff33py/VoucherMarker-Android\`
 | Gradle | 8.9 |
 | Minimum Android | API 26 (Android 8.0) |
 | Application ID | \`com.rainsunkist.vouchermaker\` |
-| Version Name | `1.1.0` |
-| Version Code | `11` |
+| Version Name | `1.1.1` |
+| Version Code | `12` |
 
 ## Project Structure
 
