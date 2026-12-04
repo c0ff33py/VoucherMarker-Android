@@ -173,8 +173,10 @@ public class MainActivity extends Activity {
         // that exact rectangle to a one-page PDF and rasterizes the PDF to JPEG.
         // This avoids WebView viewport screenshots, scrolling and Canvas.toBlob().
         @JavascriptInterface
-        public void captureVoucher(String filename, double cssWidth, double cssHeight) {
-            runOnUiThread(() -> beginFullPageJpgExport(filename, cssWidth, cssHeight));
+        public void captureVoucher(String filename, double cssWidth, double cssHeight,
+                                     double cssLeft, double cssTop) {
+            runOnUiThread(() -> beginFullPageJpgExport(
+                    filename, cssWidth, cssHeight, cssLeft, cssTop));
         }
 
         @JavascriptInterface
@@ -193,7 +195,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void beginFullPageJpgExport(String filename, double cssWidth, double cssHeight) {
+    private void beginFullPageJpgExport(String filename, double cssWidth, double cssHeight,
+                                        double cssLeft, double cssTop) {
         if (captureInProgress) {
             notifyVoucherCapture(false, "JPG Export လုပ်နေဆဲဖြစ်ပါတယ်။ ခဏစောင့်ပေးပါ");
             return;
@@ -203,8 +206,12 @@ public class MainActivity extends Activity {
             return;
         }
         if (!Double.isFinite(cssWidth) || !Double.isFinite(cssHeight)
-                || cssWidth < 100 || cssHeight < 100 || cssWidth > 3000 || cssHeight > 20000) {
-            notifyVoucherCapture(false, "Voucher အရွယ်အစား မမှန်ပါ: " + cssWidth + " × " + cssHeight);
+                || !Double.isFinite(cssLeft) || !Double.isFinite(cssTop)
+                || cssWidth < 100 || cssHeight < 100 || cssWidth > 3000
+                || cssHeight > 20000 || cssLeft < -3000 || cssTop < -3000
+                || cssLeft > 3000 || cssTop > 20000) {
+            notifyVoucherCapture(false, "Voucher အရွယ်အစား/နေရာ မမှန်ပါ: " +
+                    cssWidth + " × " + cssHeight + " @ " + cssLeft + "," + cssTop);
             return;
         }
 
@@ -231,7 +238,7 @@ public class MainActivity extends Activity {
                             @Override
                             public void onComplete(long requestId) {
                                 captureWholeDocumentPicture(
-                                        generation, outputName, cssWidth, cssHeight);
+                                        generation, outputName, cssWidth, cssHeight, cssLeft, cssTop);
                             }
                         });
             } catch (Exception e) {
@@ -249,7 +256,8 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void captureWholeDocumentPicture(int generation, String filename,
-                                             double expectedCssWidth, double expectedCssHeight) {
+                                             double expectedCssWidth, double expectedCssHeight,
+                                             double expectedCssLeft, double expectedCssTop) {
         if (!isCaptureCurrent(generation) || webView == null) return;
 
         final Picture picture;
@@ -276,17 +284,24 @@ public class MainActivity extends Activity {
         final int sourceWidth = picture.getWidth();
         final int sourceHeight = picture.getHeight();
 
-        // capturePicture() can include unused WebView viewport space below a short
-        // voucher. Use the measured CSS dimensions to crop exactly the voucher area.
+        // capturePicture() snapshots the whole WebView document. Convert the
+        // measured voucher rectangle (CSS pixels) into Picture pixels and crop
+        // BOTH dimensions and origin. Never use the full Picture width as the
+        // voucher width: it may include viewport/document space.
         final double sourceScale = (double) sourceWidth / expectedCssWidth;
+        final int cropLeft = (int) Math.round(expectedCssLeft * sourceScale);
+        final int cropTop = (int) Math.round(expectedCssTop * sourceScale);
+        final int cropWidth = (int) Math.ceil(expectedCssWidth * sourceScale);
         final int cropHeight = (int) Math.ceil(expectedCssHeight * sourceScale);
 
         if (!Double.isFinite(sourceScale) || sourceScale <= 0 ||
-                cropHeight < 100 || cropHeight > sourceHeight) {
+                cropLeft < 0 || cropTop < 0 || cropWidth < 100 || cropHeight < 100 ||
+                cropLeft + cropWidth > sourceWidth || cropTop + cropHeight > sourceHeight) {
             String message = "Voucher အမြင့်ကို Capture ထဲမှာ မတွေ့ပါ။ Capture " +
                     sourceWidth + "×" + sourceHeight + " / Voucher " +
                     Math.round(expectedCssWidth) + "×" + Math.round(expectedCssHeight) +
-                    " / Crop " + cropHeight + "px ဖြစ်နေပါတယ်။ မပြည့်စုံတဲ့ JPG ကို မသိမ်းထားပါ";
+                    " / Crop " + cropLeft + "," + cropTop + " " + cropWidth + "×" + cropHeight +
+                    "px ဖြစ်နေပါတယ်။ မပြည့်စုံတဲ့ JPG ကို မသိမ်းထားပါ";
             showToast(message);
             notifyVoucherCapture(false, message);
             finishCaptureState();
@@ -295,7 +310,7 @@ public class MainActivity extends Activity {
 
         try {
             exportExecutor.execute(() -> renderPictureAndSaveJpg(
-                    generation, picture, sourceWidth, cropHeight, filename));
+                    generation, picture, cropLeft, cropTop, cropWidth, cropHeight, filename));
         } catch (Exception e) {
             String message = "JPG worker မစနိုင်ပါ: " + readableError(e);
             showToast(message);
@@ -305,26 +320,29 @@ public class MainActivity extends Activity {
     }
 
     private void renderPictureAndSaveJpg(int generation, Picture picture,
-                                         int sourceWidth, int cropHeight, String filename) {
+                                         int cropLeft, int cropTop, int cropWidth,
+                                         int cropHeight, String filename) {
         Bitmap output = null;
         try {
             if (!isCaptureCurrent(generation)) return;
 
-            double scaleBySide = (double) MAX_EXPORT_SIDE_PX / Math.max(sourceWidth, cropHeight);
+            double scaleBySide = (double) MAX_EXPORT_SIDE_PX / Math.max(cropWidth, cropHeight);
             double scaleByPixels = Math.sqrt((double) MAX_EXPORT_PIXELS /
-                    ((double) sourceWidth * (double) cropHeight));
+                    ((double) cropWidth * (double) cropHeight));
             double outputScale = Math.min(3.0, Math.min(scaleBySide, scaleByPixels));
             if (outputScale <= 0 || !Double.isFinite(outputScale)) {
                 throw new IllegalStateException("JPG အရွယ်အစား တွက်ချက်မရပါ");
             }
 
-            int outputWidth = Math.max(1, (int) Math.round(sourceWidth * outputScale));
+            int outputWidth = Math.max(1, (int) Math.round(cropWidth * outputScale));
             int outputHeight = Math.max(1, (int) Math.round(cropHeight * outputScale));
             output = Bitmap.createBitmap(outputWidth, outputHeight, Bitmap.Config.RGB_565);
             Canvas canvas = new Canvas(output);
             canvas.drawColor(Color.WHITE);
             canvas.scale((float) outputScale, (float) outputScale);
-            // Bitmap bounds clip off unused viewport space while retaining all voucher rows.
+            canvas.translate(-cropLeft, -cropTop);
+            // Crop the exact measured voucher rectangle, excluding viewport margins
+            // and unused document area while retaining every voucher row.
             picture.draw(canvas);
 
             if (!isCaptureCurrent(generation)) return;
