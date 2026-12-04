@@ -940,7 +940,8 @@ function capturePaperWithAndroid(filename){
         style.textContent=makeCss(finalHeight);await nextPaint();
         finalHeight=Math.ceil(Math.max(paper.offsetHeight,paper.scrollHeight,paper.getBoundingClientRect().height));
         const rect=paper.getBoundingClientRect();
-        AndroidBridge.captureVoucher(filename,width,finalHeight,rect.left+window.scrollX,rect.top+window.scrollY);
+        const cropLeft=rect.left+window.scrollX,cropTop=rect.top+window.scrollY;
+        AndroidBridge.captureVoucher(filename,width,finalHeight,cropLeft,cropTop);
       }catch(err){cleanup();reject(err)}
     })();
   });
