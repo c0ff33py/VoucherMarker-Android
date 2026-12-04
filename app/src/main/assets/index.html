@@ -8,7 +8,7 @@
 <style>
 :root{--m:#8b1a1a}
 *{box-sizing:border-box}
-body{margin:0;padding:14px;background:#eee;color:#222;font-family:'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans-serif}
+body{margin:0;padding:14px;background:#F5F6F4;color:#18221D;font-family:'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans-serif}
 .bar,.panel,.wrap{max-width:660px;margin:0 auto 12px}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
 button:disabled{opacity:.5;cursor:wait}
@@ -107,9 +107,191 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
 #monthlySummary .empty{color:#777;padding:10px 0;font-size:13px}
 @media(max-width:420px){.auto-price-row{grid-template-columns:minmax(0,1fr) 112px}}
 @media(max-width:480px){body{padding:8px}.bar{gap:6px}.bar button,.bar .btn{font-size:12px;padding:8px 10px}.panel{padding:10px}}
+
+/* ---------- Voucher Maker 1.1.0 Modern Orange UI ---------- */
+:root{--m:#E87524;--app-bg:#F5F6F4;--app-ink:#18221D;--app-muted:#778179;--app-line:#E7EAE6;--app-orange-soft:#FFF1E7;--app-green:#23845B}
+body{margin:0!important;padding:0!important;background:var(--app-bg)!important;color:var(--app-ink);font-family:'Padauk','Noto Sans Myanmar','Myanmar Text',Arial,sans-serif}
+.bar{display:none!important}
+.app-shell{min-height:100vh;min-height:100svh;max-width:760px;margin:0 auto;background:var(--app-bg);padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.app-header{height:72px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;position:sticky;top:0;z-index:20;border-bottom:1px solid #eef0ed}
+.brand-lockup{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:40px;height:40px;border-radius:13px;background:var(--app-orange-soft);color:var(--m);display:grid;place-items:center;font:800 15px Arial,sans-serif;letter-spacing:-1px}
+.brand-name{font:700 17px Arial,sans-serif;color:var(--app-ink);line-height:1.2}
+.brand-caption{font-size:11px;color:var(--app-muted);margin-top:3px}
+.header-right{display:flex;align-items:center;gap:11px;color:var(--app-muted);font:11px Arial,sans-serif}
+.header-more{width:34px;height:34px;padding:0;border:0;border-radius:11px;background:#f4f5f3;color:#344039;font-size:16px}
+.app-main{padding:18px 16px 20px}
+.app-view{display:none;animation:vmFade .16s ease}
+.app-view.active{display:block}
+@keyframes vmFade{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.welcome-row,.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 2px 16px}
+.welcome-row h1,.page-heading h1{font-size:20px;line-height:1.25;margin:0;color:var(--app-ink);font-weight:700}
+.welcome-row p,.page-heading p{margin:4px 0 0;color:var(--app-muted);font-size:11px}
+.live-dot,.page-chip{font:700 9px Arial,sans-serif;color:var(--app-green);background:#e9f3ed;border-radius:20px;padding:6px 9px;letter-spacing:.5px}
+.page-chip{color:var(--m);background:var(--app-orange-soft)}
+.overview-card{border-radius:20px;padding:18px 18px 14px;background:#18251F;color:white;margin-bottom:22px;box-shadow:0 8px 22px #18251f12}
+.overview-label{font-size:12px;color:#f4d8c4}
+.overview-total{font:700 27px Arial,sans-serif;letter-spacing:.1px;margin:9px 0 18px}
+.overview-bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.overview-bottom>div{min-width:0}
+.overview-bottom small{display:block;color:#d8cfc7;font-size:10px;margin-bottom:5px}
+.overview-bottom strong{display:block;color:#fff;font:700 13px Arial,sans-serif;overflow-wrap:anywhere}
+.overview-foot{border-top:1px solid #ffffff26;margin-top:14px;padding-top:10px;display:flex;justify-content:space-between;color:#c9d1ca;font-size:10px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px}
+.section-heading h2,.invoice-heading h2{font-size:15px;margin:0;color:var(--app-ink)}
+.section-heading>button{padding:0;border:0;background:none;color:var(--m);font-size:11px;font-weight:700}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:21px}
+.quick-card{border:1px solid #edf0ec;background:#fff;border-radius:17px;padding:15px 14px;min-height:126px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-shadow:0 2px 8px #17251e05}
+.quick-card:active,.more-item:active{transform:scale(.99)}
+.quick-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px}
+.orange-icon{background:var(--app-orange-soft);color:var(--m)}
+.green-icon{background:#e9f3ed;color:var(--app-green)}
+.quick-card strong{font-size:13px;color:var(--app-ink)}
+.quick-card small{font-size:10px;color:var(--app-muted)}
+.recent-heading{margin-top:2px}
+.recent-list{background:#fff;border:1px solid #edf0ec;border-radius:17px;padding:0 14px;min-height:76px}
+.recent-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf0ec}
+.recent-row:last-child{border-bottom:0}
+.recent-name{font-size:13px;color:var(--app-ink);font-weight:700}
+.recent-meta{font:10px Arial,sans-serif;color:var(--app-muted);margin-top:4px}
+.recent-amount{font:700 12px Arial,sans-serif;color:var(--app-ink);white-space:nowrap}
+.empty-state{padding:23px 8px;text-align:center;color:var(--app-muted);font-size:12px}
+.bottom-nav{position:fixed;z-index:30;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 28px));height:65px;background:#fffffff2;backdrop-filter:blur(16px);border:1px solid #e7eae6;border-radius:18px;box-shadow:0 8px 30px #10201815;display:grid;grid-template-columns:repeat(4,1fr);padding:5px}
+.nav-item{border:0;background:transparent;color:#8a938d;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px}
+.nav-item span{font:700 19px Arial,sans-serif;line-height:22px}
+.nav-item small{font-size:10px}
+.nav-item.active{color:var(--m);background:#fff7f1}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#ebefeb;border-radius:14px;padding:4px;margin-bottom:11px}
+.mode-button{border:0;border-radius:11px;background:transparent;color:#758078;padding:10px 8px;font-size:13px;font-weight:700}
+.mode-button.active{background:var(--m);color:#fff;box-shadow:0 3px 8px #e8752430}
+.voucher-action-row{display:flex;gap:7px;margin:0 0 16px}
+.action-button{flex:1;min-width:0;padding:9px 7px;border-radius:11px;font-size:11px;font-weight:700}
+.light-action{background:#fff;border:1px solid var(--app-line);color:#49534c}
+#autoGenerateShortcut{color:var(--m)}
+.invoice-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 10px}
+.invoice-heading p{margin:3px 0 0;color:var(--app-muted);font-size:10px}
+.export-button{background:var(--m);border:1px solid var(--m);color:#fff;border-radius:11px;padding:9px 12px;font-size:11px;font-weight:700;white-space:nowrap}
+.wrap{max-width:none!important;margin:0!important;padding:0 0 10px!important;overflow-x:auto!important;border-radius:16px}
+#paper{position:relative;box-shadow:0 4px 16px #15251b10}
+#paper .paper-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;white-space:nowrap;font:700 44px Arial,sans-serif;letter-spacing:1.5px;color:#E87524;opacity:.075}
+#paper>*:not(.paper-watermark){position:relative;z-index:1}
+.history-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px;background:#eaeeea;border-radius:13px;margin-bottom:14px}
+.history-tab{border:0;background:transparent;color:#738078;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700}
+.history-tab.active{background:#fff;color:var(--m);box-shadow:0 1px 5px #15251b12}
+.panel{max-width:none!important;margin:0 0 12px!important;background:#fff!important;border:1px solid #edf0ec!important;border-radius:16px!important;padding:14px!important;box-shadow:0 2px 8px #17251e05}
+#hist #ht{font-size:12px}
+#hist #ht th{background:#f8f9f7;color:#667169;border-top:0;font-weight:700}
+#hist #ht td{padding:9px 5px;border-top:1px solid #edf0ec;color:#344039}
+#monthlyPanel .month-tools{margin-top:10px}
+#monthlyPanel input[type=month]{border-color:#e1e6e1;border-radius:10px;padding:9px;font-size:12px}
+#monthlySummary .summary-card{background:#fff5ed;border-color:#f5dcc8;border-radius:13px}
+#monthlySummary .summary-card strong{color:var(--m)}
+#monthlySummary h3{color:#ba5d1d}
+#monthlySummary details{border-color:#edf0ec;border-radius:11px}
+.more-menu{background:#fff;border:1px solid #edf0ec;border-radius:17px;padding:0 13px;margin-bottom:15px}
+.more-item{width:100%;min-height:73px;display:flex;align-items:center;gap:11px;text-align:left;padding:11px 0;background:transparent;border:0;border-bottom:1px solid #edf0ec;color:var(--app-ink)}
+.more-item:last-child{border-bottom:0}
+.more-symbol{flex:none;width:38px;height:38px;border-radius:12px;background:var(--app-orange-soft);color:var(--m);display:grid;place-items:center;font-size:19px}
+.more-item>span:nth-child(2){flex:1;min-width:0}
+.more-item strong{display:block;font-size:13px}
+.more-item small{display:block;margin-top:3px;color:var(--app-muted);font-size:10px}
+.more-item>b{font-size:22px;color:#9aa39c;font-weight:400}
+.logo-item #logoPickerSlot{margin-left:auto}
+#logoPickerSlot .btn{font-size:10px;padding:8px 10px;border-radius:9px}
+.offline-note{background:#eef3ef;border-radius:13px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;color:#506158}
+.offline-note strong{font:700 11px Arial,sans-serif}
+.offline-note span{font-size:10px}
+#morePanelContent{margin-top:12px}
+#morePanelContent .panel{margin-top:10px!important}
+#autoPanelHost .panel{margin-bottom:14px!important}
+#autoPanel .auto-customer{border-color:#edf0ec;border-radius:12px}
+#autoPanel .auto-customer h3{color:var(--m)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #e8752470;outline-offset:2px}
+@media(min-width:600px){.app-main{padding:22px 22px 26px}.quick-card{min-height:136px}.app-header{padding-left:22px;padding-right:22px}}
+@media(max-width:380px){.app-main{padding-left:12px;padding-right:12px}.overview-total{font-size:24px}.action-button{font-size:10px}.recent-amount{font-size:11px}}
+
 </style>
 </head>
 <body>
+
+<div id="appShell" class="app-shell">
+  <header class="app-header">
+    <div class="brand-lockup">
+      <div class="brand-mark">VM</div>
+      <div><div class="brand-name">Voucher Maker</div><div class="brand-caption">လုပ်ငန်းစာရင်း စီမံခန့်ခွဲမှု</div></div>
+    </div>
+    <div class="header-right"><span id="appDate"></span><button class="header-more" type="button" onclick="switchTab('more')" aria-label="More">•••</button></div>
+  </header>
+
+  <main class="app-main">
+    <section id="homeView" class="app-view active">
+      <div class="welcome-row"><div><h1>မင်္ဂလာပါ 👋</h1><p>ဒီနေ့ရဲ့ လုပ်ငန်းအခြေအနေ</p></div><span class="live-dot">OFFLINE</span></div>
+      <div class="overview-card">
+        <div class="overview-label">ဒီလ အရောင်းစုစုပေါင်း</div>
+        <div id="dashSales" class="overview-total">0 Ks</div>
+        <div class="overview-bottom">
+          <div><small>အဝယ်</small><strong id="dashPurchases">0 Ks</strong></div>
+          <div><small>အရောင်းအဝယ် ကွာခြားချက်</small><strong id="dashDifference">0 Ks</strong></div>
+        </div>
+        <div class="overview-foot"><span id="dashMonth">ယခုလ</span><span id="dashInvoiceCount">0 စောင်</span></div>
+      </div>
+
+      <div class="section-heading"><h2>အမြန်လုပ်ဆောင်ရန်</h2></div>
+      <div class="quick-grid">
+        <button class="quick-card" type="button" onclick="setModeFromUI('c')"><span class="quick-icon orange-icon">＋</span><strong>ဝယ်သူ ဘောက်ချာ</strong><small>Customer Voucher အသစ်</small></button>
+        <button class="quick-card" type="button" onclick="setModeFromUI('d')"><span class="quick-icon green-icon">▤</span><strong>ဒိုင်စာရင်း</strong><small>Dealer List အသစ်</small></button>
+      </div>
+
+      <div class="section-heading recent-heading"><h2>နောက်ဆုံးစာရင်းများ</h2><button type="button" onclick="switchTab('history')">အားလုံးကြည့်ရန် →</button></div>
+      <div id="homeRecent" class="recent-list"></div>
+    </section>
+
+    <section id="voucherView" class="app-view">
+      <div class="page-heading"><div><h1>ပြေစာအသစ်</h1><p>Voucher Entry</p></div><span class="page-chip">NEW</span></div>
+      <div class="mode-switch" role="group" aria-label="Voucher mode">
+        <button id="modeCustomerBtn" class="mode-button active" type="button" onclick="setModeFromUI('c')">ဝယ်သူစာရင်း</button>
+        <button id="modeDealerBtn" class="mode-button" type="button" onclick="setModeFromUI('d')">ဒိုင်စာရင်း</button>
+      </div>
+      <div class="voucher-action-row">
+        <button type="button" class="action-button light-action" onclick="addRow(true)">＋ အတန်းထည့်</button>
+        <button type="button" class="action-button light-action" onclick="clearAll()">အသစ်ပြန်စ</button>
+        <button id="autoGenerateShortcut" type="button" class="action-button light-action" style="display:none" onclick="openAutoGenerate()">Auto Generate</button>
+      </div>
+      <div id="autoPanelHost"></div>
+      <div class="invoice-heading"><div><h2>Invoice Preview</h2><p>အချက်အလက်များ ဖြည့်ပြီး JPG ထုတ်ပါ</p></div><button id="exportJpgBtn" type="button" class="export-button" onclick="exportJpg()">JPG ထုတ်မယ်</button></div>
+      <div id="invoiceHost"></div>
+    </section>
+
+    <section id="historyView" class="app-view">
+      <div class="page-heading"><div><h1>စာရင်းမှတ်တမ်း</h1><p>History & Monthly Summary</p></div></div>
+      <div class="history-tabs">
+        <button id="historyInvoicesTab" class="history-tab active" type="button" onclick="openHistoryPanel('hist')">ပြေစာမှတ်တမ်း</button>
+        <button id="historyMonthlyTab" class="history-tab" type="button" onclick="openHistoryPanel('monthlyPanel')">လချုပ်စာရင်း</button>
+      </div>
+      <div id="historyContent"></div>
+    </section>
+
+    <section id="moreView" class="app-view">
+      <div class="page-heading"><div><h1>အခြားလုပ်ဆောင်ချက်များ</h1><p>စာရင်း၊ Backup နှင့် Interface Settings</p></div></div>
+      <div class="more-menu">
+        <button type="button" class="more-item" onclick="openMorePanel('mgr')"><span class="more-symbol">▦</span><span><strong>စာရင်းစီမံ</strong><small>Customer, Product နဲ့ Dealer စာရင်းများ</small></span><b>›</b></button>
+        <button type="button" class="more-item" onclick="backup()"><span class="more-symbol">⇩</span><span><strong>Backup သိမ်းမယ်</strong><small>App Data ကို JSON ဖိုင်အဖြစ် သိမ်းရန်</small></span><b>›</b></button>
+        <button type="button" class="more-item" onclick="openMorePanel('themePanel')"><span class="more-symbol">◉</span><span><strong>အရောင်ပြောင်း</strong><small>App Interface အရောင်ရွေးရန်</small></span><b>›</b></button>
+        <div class="more-item logo-item"><span class="more-symbol">▣</span><span><strong>လုပ်ငန်း Logo</strong><small>Invoice မှာ အသုံးပြုမည့် Logo ရွေးပါ</small></span><span id="logoPickerSlot"></span></div>
+      </div>
+      <div id="morePanelContent"></div>
+      <div class="offline-note"><strong>Offline App</strong><span>သင့်စာရင်းများကို ဒီဖုန်းထဲမှာသာ သိမ်းထားပါတယ်။ ပုံမှန် Backup လုပ်ထားပါ။</span></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')"><span>⌂</span><small>ပင်မ</small></button>
+    <button type="button" class="nav-item" data-tab="voucher" onclick="switchTab('voucher')"><span>＋</span><small>ပြေစာ</small></button>
+    <button type="button" class="nav-item" data-tab="history" onclick="switchTab('history')"><span>≡</span><small>မှတ်တမ်း</small></button>
+    <button type="button" class="nav-item" data-tab="more" onclick="switchTab('more')"><span>•••</span><small>အခြား</small></button>
+  </nav>
+</div>
+
 <div class="bar">
   <button class="alt on" id="mc" onclick="setMode('c')">ဝယ်သူ ဘောက်ချာ</button>
   <button class="alt" id="md" onclick="setMode('d')">ဒိုင်စာရင်း</button>
@@ -183,6 +365,7 @@ button,.btn{font:600 14px 'Noto Sans Myanmar','Padauk','Myanmar Text',Arial,sans
 </div>
 
 <div class="wrap"><div id="paper">
+  <div class="paper-watermark" aria-hidden="true">VOUCHER MAKER</div>
   <div class="head">
     <img class="logo" id="logo" alt="" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88'><rect width='88' height='88' fill='%23f6e3e3'/><text x='44' y='50' font-size='12' text-anchor='middle' fill='%238b1a1a'>LOGO</text></svg>">
     <div class="shop">
@@ -315,6 +498,9 @@ function setMode(m,preserveRows=false){
   $('autoGenerateBtn').style.display=mode==='d'?'':'none';
   if(mode!=='d'&&!autoBatchRunning)$('autoPanel').style.display='none';
   $('mc').classList.toggle('on',mode==='c');$('md').classList.toggle('on',mode==='d');
+  if($('modeCustomerBtn'))$('modeCustomerBtn').classList.toggle('active',mode==='c');
+  if($('modeDealerBtn'))$('modeDealerBtn').classList.toggle('active',mode==='d');
+  if($('autoGenerateShortcut'))$('autoGenerateShortcut').style.display=mode==='d'?'':'none';
   lastExp=null;$('inv').textContent=nextFree();hideDD();
   if($('hist').style.display==='block')renderHist();
   if($('monthlyPanel').style.display==='block')renderMonthlySummary();
@@ -508,7 +694,7 @@ $('rs').onchange=e=>{
     });
     if(errors.length){alert('အချက်အလက်အချို့ကို Restore မလုပ်နိုင်ပါ: '+errors.join(', '));return}
     const lg=store.get('logo','');if(lg)$('logo').src=lg;
-    setThemeColor(store.get('themeColor','#8b1a1a'));
+    const savedTheme=store.get('themeColor','#8b1a1a');setThemeColor(String(savedTheme).toLowerCase()==='#8b1a1a'?'#E87524':savedTheme);
     lastExp=null;mode=store.get('mode',mode)==='d'?'d':'c';setMode(mode,true);fillMgr();renderHist();toast('Backup ပြန်ထည့်ပြီးပါပြီ');
   };
   rd.readAsText(f);
@@ -759,8 +945,8 @@ async function renderPaper(node,maxScale=3,maxSide=12000){
 let exporting=false;   // ignore double-clicks while an export is still rendering
 async function exportJpg(){
   if(exporting)return;exporting=true;
-  const btn=document.querySelector('[onclick="exportJpg()"]');if(btn)btn.disabled=true;
-  try{await exportJpgRun()}catch(err){alert('JPG မထုတ်နိုင်ပါ: '+err.message)}
+  const btn=$('exportJpgBtn');if(btn)btn.disabled=true;
+  try{await exportJpgRun();renderDashboard()}catch(err){alert('JPG မထုတ်နိုင်ပါ: '+err.message)}
   finally{exporting=false;if(btn)btn.disabled=false}
 }
 async function exportJpgRun(options={}){
@@ -962,6 +1148,7 @@ $('autoBatchCustomers').addEventListener('change',e=>{
   if(approval){autoBatch.customers[+approval.dataset.autoApproved].approved=approval.checked;persistAutoBatch()}
 });
 function openAutoGenerate(){
+  switchTab('voucher');
   if(mode!=='d'){alert('ဝယ်သူစာရင်း Auto Generate ကို ဒိုင်စာရင်း Mode မှာသာ အသုံးပြုနိုင်ပါတယ်။');return}
   const saved=store.get(AUTO_BATCH_KEY,null);
   if(saved&&Array.isArray(saved.customers)&&saved.customers.some(x=>x.status!=='done')){
@@ -1077,12 +1264,88 @@ async function generateAutoBuyerVouchers(){
   alert('ပြီးစီး: '+results.success+' စောင်\nမအောင်မြင်: '+results.failed.length+' စောင်'+(results.failed.length?'\n\n'+results.failed.join('\n'):''));
 }
 
+
+/* ---------- Modern UI shell / presentation only ---------- */
+function switchTab(tab){
+  const allowed=['home','voucher','history','more'];
+  if(!allowed.includes(tab))tab='home';
+  document.querySelectorAll('.app-view').forEach(v=>v.classList.toggle('active',v.id===tab+'View'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  if(tab!=='voucher')$('autoPanel').style.display='none';
+  if(tab==='home')renderDashboard();
+  if(tab==='history')openHistoryPanel(window.activeHistoryPanel||'hist');
+  if(tab==='more'){
+    ['mgr','themePanel'].forEach(id=>$(id).style.display='none');
+  }
+  if(tab==='voucher'){
+    ['mgr','hist','themePanel','monthlyPanel'].forEach(id=>$(id).style.display='none');
+  }
+  window.scrollTo(0,0);
+}
+function setModeFromUI(m){
+  setMode(m);
+  switchTab('voucher');
+}
+function openHistoryPanel(id){
+  window.activeHistoryPanel=id;
+  ['mgr','hist','themePanel','autoPanel','monthlyPanel'].forEach(x=>$(x).style.display='none');
+  $(id).style.display='block';
+  $('historyInvoicesTab').classList.toggle('active',id==='hist');
+  $('historyMonthlyTab').classList.toggle('active',id==='monthlyPanel');
+  if(id==='hist')renderHist();else renderMonthlySummary();
+}
+function openMorePanel(id){
+  switchTab('more');
+  ['mgr','hist','themePanel','autoPanel','monthlyPanel'].forEach(x=>$(x).style.display='none');
+  $(id).style.display='block';
+  if(id==='mgr')fillMgr();
+}
+function renderDashboard(){
+  if(!$('dashSales'))return;
+  const d=monthlyData();
+  $('dashSales').textContent=(fmt(d.saleTotal)||'0')+' Ks';
+  $('dashPurchases').textContent=(fmt(d.purchaseTotal)||'0')+' Ks';
+  $('dashDifference').textContent=(fmt(d.difference)||'0')+' Ks';
+  $('dashInvoiceCount').textContent=(d.sales.length+d.purchases.length)+' စောင်';
+  const month=$('summaryMonth').value;
+  if(month){
+    const dt=new Date(month+'-01T00:00:00');
+    $('dashMonth').textContent=dt.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  }else $('dashMonth').textContent='ယခုလ';
+  const records=store.get('vh',[]).concat(store.get('vhd',[])).sort((a,b)=>{
+    const dateCmp=String(b.date||'').localeCompare(String(a.date||''));
+    return dateCmp||((Number(b.no)||0)-(Number(a.no)||0));
+  }).slice(0,4);
+  $('homeRecent').innerHTML=records.length?records.map(r=>{
+    const modeLabel=r.mode==='d'?'Dealer':'Customer';
+    const amount=(fmt(Number(r.total)||0)||'0')+' Ks';
+    return '<div class="recent-row"><div><div class="recent-name">'+esc(r.name||'အမည်မရှိ')+'</div><div class="recent-meta">'+esc(r.date||'')+' · '+modeLabel+' · INV-'+esc(r.no||'')+'</div></div><div class="recent-amount">'+amount+'</div></div>';
+  }).join(''):'<div class="empty-state">မှတ်တမ်း မရှိသေးပါ။<br>ပထမဆုံး ပြေစာတစ်စောင် စတင်ပြုလုပ်ပါ။</div>';
+}
+function initModernUI(){
+  const legacy=document.querySelector('.bar');
+  if(legacy)legacy.style.display='none';
+  const wrap=document.querySelector('.wrap');
+  if(wrap)$('invoiceHost').appendChild(wrap);
+  $('autoPanelHost').appendChild($('autoPanel'));
+  $('historyContent').appendChild($('hist'));
+  $('historyContent').appendChild($('monthlyPanel'));
+  $('morePanelContent').appendChild($('mgr'));
+  $('morePanelContent').appendChild($('themePanel'));
+  const logoLabel=legacy&&legacy.querySelector('label.btn.alt');
+  if(logoLabel)$('logoPickerSlot').appendChild(logoLabel);
+  const now=new Date();
+  $('appDate').textContent=now.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+  switchTab('home');
+}
+
 /* ---------- init ---------- */
 const lg=store.get('logo','');if(lg)$('logo').src=lg;
 setThemeColor(store.get('themeColor','#8b1a1a'));
 $('date').textContent=today();
 const nowForSummary=new Date();$('summaryMonth').value=nowForSummary.getFullYear()+'-'+pad(nowForSummary.getMonth()+1);
 setMode(mode);
+initModernUI();
 { // gentle reminder if there is data but no recent backup (data is stored only in this browser)
   const used=store.get('vh',[]).length+store.get('vhd',[]).length>0,last=+store.get('lastBackup',0)||0;
   if(used&&Date.now()-last>14*864e5)setTimeout(()=>toast('Backup မယူတာ ကြာပြီ — စာရင်းစီမံ ထဲက "Backup သိမ်းမယ်" နှိပ်ပါ'),800);
