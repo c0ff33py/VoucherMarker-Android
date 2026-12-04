@@ -547,6 +547,11 @@ Use **Manage Lists → Backup** to export a JSON file. It includes lists, invoic
 
 App data is stored locally on the Android device. There is no automatic cloud synchronization. Back up regularly, especially before uninstalling, clearing app data or moving to another phone.
 
+## Version 1.1.4 — JPG export horizontal inset fix
+
+- Removes the 16px app content padding during native voucher capture so the measured voucher starts at the same horizontal origin as the captured WebView Picture.
+- Prevents the crop rectangle from extending beyond the right edge of the captured viewport when the voucher width already fills the viewport.
+
 ## Version 1.1.3 — JPG export hidden-view fix
 
 - Fixes JPG export measuring the voucher while its parent Voucher tab is hidden (width was reported as 0).
