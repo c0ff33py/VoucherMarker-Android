@@ -547,6 +547,12 @@ Use **Manage Lists → Backup** to export a JSON file. It includes lists, invoic
 
 App data is stored locally on the Android device. There is no automatic cloud synchronization. Back up regularly, especially before uninstalling, clearing app data or moving to another phone.
 
+## Version 1.1.3 — JPG export hidden-view fix
+
+- Fixes JPG export measuring the voucher while its parent Voucher tab is hidden (width was reported as 0).
+- Temporarily reveals the Voucher view for measurement and capture, then restores the previous tab state.
+- Removes the overly broad capture CSS rule that hid the entire app shell instead of only non-voucher content.
+
 ## JPG export testing
 
 Version 1.0.9 uses Android's native `WebView.capturePicture()` path and crops the captured Picture to the measured voucher height. A successful GitHub Actions build does not prove that every Android device/WebView produces a complete image. Test short and long vouchers on the target device, including both modes, Myanmar text, a logo and different themes.
