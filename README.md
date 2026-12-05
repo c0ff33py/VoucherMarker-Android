@@ -1,13 +1,19 @@
 # Voucher Maker Android — မြန်မာအသုံးပြုနည်း + English Guide
 
-**လက်ရှိ Version:** 1.1.2  
-**Version Code:** 13  
+**လက်ရှိ Version:** 1.1.6  
+**Version Code:** 17  
 **Application ID:** \`com.rainsunkist.vouchermaker\`  
 **အသုံးပြုရန်:** Android 8.0 (API 26) နှင့်အထက်
 
 Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် ဒိုင်စာရင်းများ ပြုလုပ်ရန် အသုံးပြုနိုင်သော Offline Android App ဖြစ်သည်။ Customer / Product / Dealer စာရင်းများ၊ Invoice မှတ်တမ်း၊ လချုပ်စာရင်း၊ Modern Orange Invoice Border၊ JPG / CSV ထုတ်ခြင်း၊ JSON Backup / Restore နှင့် Interface အရောင်ပြောင်းခြင်းတို့ ပါဝင်သည်။
 
 > **အရေးကြီး:** App ကို ဖယ်ရှားခြင်း (Uninstall) သို့မဟုတ် App Data ရှင်းခြင်းမလုပ်မီ \`စာရင်းစီမံ → Backup သိမ်းမယ်\` ကို အရင်လုပ်ပါ။ Backup မရှိပါက ဖုန်းထဲတွင် သိမ်းထားသောစာရင်းများ ပျောက်ဆုံးနိုင်သည်။
+
+## Version 1.1.6 — Custom Watermark Text Color
+
+- Added a native color picker for text watermarks in More → Watermark Settings.
+- Selected text color is shown in the preview, saved locally with watermark settings, and applied to the invoice JPG export.
+- The color picker is hidden when Logo watermark mode is selected; existing settings without a saved color fall back to the orange default.
 
 ## Version 1.1.2 — Exact JPG Export Dimensions
 
