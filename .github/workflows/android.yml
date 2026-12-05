@@ -66,6 +66,9 @@ jobs:
           grep -q "const WATERMARK_KEY='watermarkSettings'" app/src/main/assets/index.html
           grep -q 'function saveWatermarkSettings()' app/src/main/assets/index.html
           grep -q 'function applyWatermark()' app/src/main/assets/index.html
+          grep -q 'id="wmTextColor" type="color"' app/src/main/assets/index.html
+          grep -q "textColor:'#E87524'" app/src/main/assets/index.html
+          grep -q "textColor:\$('wmTextColor').value" app/src/main/assets/index.html
           grep -q 'function resetWatermarkSettings()' app/src/main/assets/index.html
           grep -q 'function switchTab(tab)' app/src/main/assets/index.html
           grep -q 'function renderDashboard()' app/src/main/assets/index.html
