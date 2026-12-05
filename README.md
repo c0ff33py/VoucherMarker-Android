@@ -547,6 +547,11 @@ Use **Manage Lists → Backup** to export a JSON file. It includes lists, invoic
 
 App data is stored locally on the Android device. There is no automatic cloud synchronization. Back up regularly, especially before uninstalling, clearing app data or moving to another phone.
 
+## Version 1.1.5 — Watermark center position fix
+
+- Keeps `#paper` positioned as the containing block during native JPG capture so centered text and logo watermarks remain centered on the voucher.
+- Preserves the diagonal watermark transform while the voucher is rendered for export.
+
 ## Version 1.1.4 — JPG export horizontal inset fix
 
 - Removes the 16px app content padding during native voucher capture so the measured voucher starts at the same horizontal origin as the captured WebView Picture.
