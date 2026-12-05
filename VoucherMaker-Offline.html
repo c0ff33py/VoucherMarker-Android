@@ -224,6 +224,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .wm-field>label strong{color:var(--m);font:700 11px Arial}
 .wm-field input[type=text],.wm-field select{width:100%;min-height:42px;border:1px solid var(--app-line);border-radius:10px;padding:9px 11px;background:#fafbf9;color:var(--app-ink);font:13px 'Padauk','Noto Sans Myanmar','Myanmar Text',Arial,sans-serif}
 .wm-field input[type=range]{width:100%;accent-color:var(--m)}
+.wm-field input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--app-line);border-radius:10px;background:#fafbf9;cursor:pointer}
 .wm-logo-row{display:none}
 .wm-pick-logo{padding:8px 11px;border-radius:9px;background:var(--app-orange-soft);border:1px solid #f3d8c5;color:var(--m);font-size:11px}
 .wm-preview-wrap{background:#f4f5f2;border-radius:12px;padding:10px;margin:8px 0}
@@ -317,6 +318,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   <label class="wm-toggle"><span><b>Watermark ဖွင့်ထားမယ်</b><small>ပိတ်ထားလျှင် JPG မှာလည်း မပါဝင်ပါ</small></span><input id="wmEnabled" type="checkbox"></label>
   <div class="wm-field"><label for="wmType">Watermark အမျိုးအစား</label><select id="wmType"><option value="text">စာသား (Text)</option><option value="logo">Logo ပုံ</option></select></div>
   <div class="wm-field" id="wmTextField"><label for="wmText">Watermark စာသား</label><input id="wmText" type="text" maxlength="40" placeholder="ဥပမာ - VOUCHER MAKER"></div>
+  <div class="wm-field" id="wmTextColorField"><label for="wmTextColor">စာသားအရောင် (Text Color)</label><input id="wmTextColor" type="color" value="#E87524" aria-label="Watermark text color"></div>
   <div class="wm-logo-row" id="wmLogoField"><div><b>Logo ပုံ</b><small>More ထဲက လုပ်ငန်း Logo ကို အသုံးပြုမယ်</small></div><button type="button" class="wm-pick-logo" onclick="document.getElementById('lg').click()">Logo ရွေးရန်</button></div>
   <div class="wm-field"><label for="wmOpacity">အလင်းအမှောင် <strong id="wmOpacityValue">7.5%</strong></label><input id="wmOpacity" type="range" min="1" max="20" step="0.5" value="7.5"></div>
   <div class="wm-field"><label for="wmSize">အရွယ်အစား <strong id="wmSizeValue">30 px</strong></label><input id="wmSize" type="range" min="18" max="80" step="1" value="30"></div>
@@ -1371,7 +1373,7 @@ function renderDashboard(){
 
 /* ---------- Watermark preferences (offline persistent) ---------- */
 const WATERMARK_KEY='watermarkSettings';
-const WATERMARK_DEFAULTS={enabled:true,type:'text',text:'VOUCHER MAKER',opacity:7.5,size:30,position:'center'};
+const WATERMARK_DEFAULTS={enabled:true,type:'text',text:'VOUCHER MAKER',textColor:'#E87524',opacity:7.5,size:30,position:'center'};
 function getWatermarkSettings(){
   const saved=store.get(WATERMARK_KEY,{});
   return {...WATERMARK_DEFAULTS,...(saved&&typeof saved==='object'?saved:{})};
@@ -1392,7 +1394,7 @@ function applyWatermark(){
     node.style.color='var(--m)';
   }else{
     node.textContent=String(cfg.text||'VOUCHER MAKER').slice(0,40);
-    node.style.color='var(--m)';
+    node.style.color=/^#[0-9a-f]{6}$/i.test(cfg.textColor||'')?cfg.textColor:'#E87524';
   }
 }
 function refreshWatermarkControls(){
@@ -1401,6 +1403,8 @@ function refreshWatermarkControls(){
   $('wmEnabled').checked=!!c.enabled;
   $('wmType').value=c.type==='logo'?'logo':'text';
   $('wmText').value=c.text||'';
+  $('wmTextColor').value=/^#[0-9a-f]{6}$/i.test(c.textColor||'')?c.textColor:'#E87524';
+  $('wmTextColorField').style.display=c.type==='logo'?'none':'flex';
   $('wmOpacity').value=c.opacity;
   $('wmSize').value=c.size;
   $('wmPosition').value=c.position==='diagonal'?'diagonal':'center';
@@ -1412,11 +1416,11 @@ function refreshWatermarkControls(){
   preview.innerHTML=c.type==='logo'?(store.get('logo','')?'<img alt="" src="'+store.get('logo','')+'">':'<span>Logo မရှိသေးပါ</span>'):'<span></span>';
   if(c.type==='text')preview.querySelector('span').textContent=c.text||'VOUCHER MAKER';
   const mark=preview.querySelector('span')||preview.querySelector('img');
-  if(mark){mark.style.opacity=String(Number(c.opacity)/100);if(mark.tagName==='SPAN')mark.style.fontSize=Math.max(12,Math.min(42,Number(c.size)*.7))+'px'}
+  if(mark){mark.style.opacity=String(Number(c.opacity)/100);if(mark.tagName==='SPAN'){mark.style.fontSize=Math.max(12,Math.min(42,Number(c.size)*.7))+'px';mark.style.color=/^#[0-9a-f]{6}$/i.test(c.textColor||'')?c.textColor:'#E87524'}}
 }
 function readWatermarkControls(){
   return {enabled:$('wmEnabled').checked,type:$('wmType').value,text:$('wmText').value.trim()||'VOUCHER MAKER',
-    opacity:Number($('wmOpacity').value),size:Number($('wmSize').value),position:$('wmPosition').value};
+    textColor:$('wmTextColor').value,opacity:Number($('wmOpacity').value),size:Number($('wmSize').value),position:$('wmPosition').value};
 }
 function saveWatermarkSettings(){
   const cfg=readWatermarkControls();
@@ -1429,10 +1433,10 @@ function resetWatermarkSettings(){
   store.set(WATERMARK_KEY,WATERMARK_DEFAULTS);refreshWatermarkControls();applyWatermark();toast('မူလ Watermark ပြန်ထားပြီးပါပြီ');
 }
 function bindWatermarkControls(){
-  ['wmEnabled','wmType','wmText','wmOpacity','wmSize','wmPosition'].forEach(id=>{
+  ['wmEnabled','wmType','wmText','wmTextColor','wmOpacity','wmSize','wmPosition'].forEach(id=>{
     const el=$(id);if(!el)return;
-    el.addEventListener('input',()=>{if(id==='wmOpacity')$('wmOpacityValue').textContent=el.value+'%';if(id==='wmSize')$('wmSizeValue').textContent=el.value+' px';if(id==='wmType'){const c=readWatermarkControls();$('wmTextField').style.display=c.type==='logo'?'none':'flex';$('wmLogoField').style.display=c.type==='logo'?'flex':'none'}});
-    el.addEventListener('change',()=>{const c=readWatermarkControls();const preview=$('wmPreview');preview.classList.toggle('diagonal',c.position==='diagonal');if(c.type==='text'){preview.innerHTML='<span></span>';const sp=preview.querySelector('span');sp.textContent=c.text;sp.style.opacity=c.opacity/100;sp.style.fontSize=Math.max(12,Math.min(42,c.size*.7))+'px'}else{const logo=store.get('logo','');preview.innerHTML=logo?'<img alt="" src="'+logo+'">':'<span>Logo မရှိသေးပါ</span>'}});
+    el.addEventListener('input',()=>{if(id==='wmOpacity')$('wmOpacityValue').textContent=el.value+'%';if(id==='wmSize')$('wmSizeValue').textContent=el.value+' px';if(id==='wmType'){const c=readWatermarkControls();$('wmTextField').style.display=c.type==='logo'?'none':'flex';$('wmTextColorField').style.display=c.type==='logo'?'none':'flex';$('wmLogoField').style.display=c.type==='logo'?'flex':'none'}if(id==='wmTextColor'){const sp=$('wmPreview').querySelector('span');if(sp)sp.style.color=el.value}});
+    el.addEventListener('change',()=>{const c=readWatermarkControls();const preview=$('wmPreview');preview.classList.toggle('diagonal',c.position==='diagonal');if(c.type==='text'){preview.innerHTML='<span></span>';const sp=preview.querySelector('span');sp.textContent=c.text;sp.style.opacity=c.opacity/100;sp.style.fontSize=Math.max(12,Math.min(42,c.size*.7))+'px';sp.style.color=c.textColor}else{const logo=store.get('logo','');preview.innerHTML=logo?'<img alt="" src="'+logo+'">':'<span>Logo မရှိသေးပါ</span>'}});
   });
 }
 
