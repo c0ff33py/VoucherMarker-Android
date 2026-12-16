@@ -535,6 +535,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val total = c.lines.sumOf { round(it.qtyTotal * it.price.toDouble()).toLong() }
                 val prev = parseMoney(c.previousDue)
                 val nst = parseMoney(c.nstDue)
+                // Auto batch line များကို history ထဲပြန်ဖွင့်နိုင်ရန် VoucherItem များအဖြစ် ပြောင်းသည်
+                val recItems = c.lines.map { line ->
+                    VoucherItem(
+                        customer = c.name,
+                        description = line.product,
+                        qtyText = line.displayQty,
+                        qty = line.qtyTotal,
+                        price = line.price,
+                        amount = round(line.qtyTotal * line.price.toDouble()).toLong().coerceAtLeast(0)
+                    )
+                }
                 val rec = VoucherRecord(
                     no = nextNo.toString(),
                     name = c.name,
@@ -544,7 +555,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     prev = prev,
                     nst = nst,
                     bal = total + prev - nst,
-                    items = c.lines.joinToString(" | ") { "${it.product} ${it.displayQty}" }.take(500),
+                    itemsSummary = c.lines.joinToString(" | ") { "${it.product} ${it.displayQty}" }.take(500),
+                    items = recItems,
                     mode = "c"
                 )
                 // customer master ကိုပါ update လုပ်သည်

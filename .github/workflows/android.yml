@@ -51,13 +51,22 @@ jobs:
           set -o pipefail
           gradle --no-daemon --stacktrace --console=plain :app:assembleDebug 2>&1 | tee build.log
 
-      - name: Upload build log on failure
+      - name: Expose build errors as annotations
         if: failure()
-        uses: actions/upload-artifact@v7
+        run: |
+          grep -nE "^e: |error:|FAILURE:|What went wrong|Execution failed|> Task .* FAILED" build.log | head -60 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
+
+      - name: Publish build log on failure
+        if: failure()
+        uses: softprops/action-gh-release@v3
         with:
-          name: build-log
-          path: build.log
-          if-no-files-found: ignore
+          tag_name: build-log
+          name: Build log (latest failure)
+          body: Gradle build log from the latest failed run
+          prerelease: true
+          files: build.log
 
       - name: Verify APK output
         run: |

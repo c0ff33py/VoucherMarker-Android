@@ -121,7 +121,6 @@ fun MoreScreen(state: UiState, vm: AppViewModel) {
 }
 
 @Composable
-@Composable
 private fun MenuBtn(text: String, onClick: () -> Unit) {
     // Card ကို click လုပ်နိုင်အောင် modifier ဖြင့် သတ်မှတ်သည် (experimental overload မသုံး)
     Card(modifier = Modifier.fillMaxWidth().clickable { onClick() }) {
