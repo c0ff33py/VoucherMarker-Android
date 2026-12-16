@@ -386,7 +386,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             rows += listOf("ဒိုင်ဝယ်ယူမှု စုစုပေါင်း", "", "", "", d.purchaseTotal.toString(), "")
             rows += listOf("Customer ရောင်းချမှု စုစုပေါင်း", "", "", "", d.saleTotal.toString(), "")
             rows += listOf("အရောင်းအဝယ် ကွာခြားချက်", "", "", "", d.difference.toString(), "")
-            rows += emptyList()
+            rows.add(emptyList())
             rows += listOf("အမျိုးအစား", "အမည်", "Invoice No", "ရက်စွဲ", "စုစုပေါင်း", "ပေးရန်ကျန်")
             d.purchases.forEach { r -> rows += listOf("ဒိုင်ဝယ်ယူမှု", r.name, r.no, r.date, r.total.toString(), r.bal.toString()) }
             d.sales.forEach { r -> rows += listOf("Customer ရောင်းချမှု", r.name, r.no, r.date, r.total.toString(), r.bal.toString()) }
