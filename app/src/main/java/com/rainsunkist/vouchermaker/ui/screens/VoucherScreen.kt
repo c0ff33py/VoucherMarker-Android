@@ -1,5 +1,10 @@
 package com.rainsunkist.vouchermaker.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -12,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.unit.dp
 import com.rainsunkist.vouchermaker.model.VoucherItem
 import com.rainsunkist.vouchermaker.ui.AppViewModel
@@ -34,8 +40,8 @@ fun VoucherScreen(state: UiState, vm: AppViewModel) {
     // 0 = ရေးသားရန် form, 1 = live preview
     var previewTab by remember { mutableStateOf(false) }
 
-    // JPG export: ComposeView ကို offscreen render ပြီး bitmap save လုပ်သည်
-    fun exportJpg() {
+    // JPG export: native Canvas ဖြင့် bitmap ဆွဲပြီး Downloads ထဲ သိမ်းသည်
+    fun doExportJpg() {
         if (exporting) return
         exporting = true
         scope.launch {
@@ -50,6 +56,25 @@ fun VoucherScreen(state: UiState, vm: AppViewModel) {
             } finally {
                 exporting = false
             }
+        }
+    }
+
+    // Android 9 နှင့် အောက်တွင် public Downloads ထဲ သိမ်းရန် storage permission တောင်းသည်
+    val storagePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) doExportJpg()
+        else vm.showMessage("JPG သိမ်းရန် Storage permission ခွင့်ပြုပေးပါ")
+    }
+
+    fun exportJpg() {
+        val needPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needPermission) {
+            storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            doExportJpg()
         }
     }
 

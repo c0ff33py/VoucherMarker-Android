@@ -189,27 +189,11 @@ fun AutoBatchPanel(state: UiState, vm: AppViewModel, onClose: () -> Unit) {
 }
 
 // Voucher ကို bitmap အဖြစ် render လုပ်သည် (JPG export အတွက်)
-suspend fun renderVoucherBitmap(context: Context, state: UiState): Bitmap = withContext(Dispatchers.Main) {
-    val widthPx = 1080 // export အရည်အသွေးအတွက် fixed width
-    val composeView = ComposeView(context).apply {
-        layoutParams = FrameLayout.LayoutParams(widthPx, ViewGroup.LayoutParams.WRAP_CONTENT)
-        setContent {
-            MaterialTheme {
-                VoucherPrintable(state = state)
-            }
-        }
+// ComposeView ကို offscreen သုံးခြင်းမပြုဘဲ native Canvas ဖြင့် တိုက်ရိုက်ဆွဲသည်
+suspend fun renderVoucherBitmap(@Suppress("UNUSED_PARAMETER") context: Context, state: UiState): Bitmap =
+    withContext(Dispatchers.Default) {
+        com.rainsunkist.vouchermaker.export.VoucherImageRenderer.render(state)
     }
-    val widthSpec = android.view.View.MeasureSpec.makeMeasureSpec(widthPx, android.view.View.MeasureSpec.EXACTLY)
-    val heightSpec = android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED)
-    composeView.measure(widthSpec, heightSpec)
-    val h = composeView.measuredHeight.coerceAtLeast(1)
-    composeView.layout(0, 0, widthPx, h)
-    val bitmap = Bitmap.createBitmap(widthPx, h, Bitmap.Config.ARGB_8888)
-    val canvas = android.graphics.Canvas(bitmap)
-    canvas.drawColor(android.graphics.Color.WHITE)
-    composeView.draw(canvas)
-    bitmap
-}
 
 // Printable voucher composable (export နှင့် preview အတွက် သုံးနိုင်)
 @Composable

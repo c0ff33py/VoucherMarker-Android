@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- အင်တာနက် မလိုအပ်သော offline app ဖြစ်သည် -->
+    <!-- Android 9 (API 28) နှင့် အောက်: JPG ကို public Downloads ထဲ သိမ်းရန် -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <application
         android:allowBackup="false"
         android:label="Voucher Maker"

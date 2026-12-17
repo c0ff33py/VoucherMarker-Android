@@ -58,15 +58,25 @@ object ExportUtils {
                         }
                         "Downloads/Voucher Maker/$safeName"
                     } else {
-                        // API 26-28: permission မလိုအောင် app-specific external dir ကိုသုံးသည်
-                        val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "Voucher Maker")
-                        if (!dir.exists() && !dir.mkdirs()) error("ဖိုလ်ဒါ မဖန်တီးနိုင်ပါ")
+                        // API 26-28: WRITE_EXTERNAL_STORAGE permission ဖြင့် public Downloads ထဲ သိမ်းသည်
+                        // (app-specific ဖိုဒါမဟုတ်သဖြင့် Files/Gallery ထဲမှာ ရှာတွေ့နိုင်သည်)
+                        val dir = File(
+                            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                            "Voucher Maker"
+                        )
+                        if (!dir.exists() && !dir.mkdirs()) error("ဖိုလ်ဒါ မဖန်တီးနိုင်ပါ (Storage permission စစ်ပါ)")
                         val file = File(dir, safeName)
                         FileOutputStream(file).use { out ->
                             if (!scaled.compress(Bitmap.CompressFormat.JPEG, 92, out)) error("JPG encode မအောင်မြင်ပါ")
                             out.flush()
                         }
-                        file.absolutePath
+                        // MediaStore ထဲ ထည့်ပြီး Gallery/Files မှာ ချက်ချင်းမြင်နိုင်အောင် scan လုပ်သည်
+                        runCatching {
+                            android.media.MediaScannerConnection.scanFile(
+                                context.applicationContext, arrayOf(file.absolutePath), arrayOf("image/jpeg"), null
+                            )
+                        }
+                        "Downloads/Voucher Maker/$safeName"
                     }
                 } finally {
                     if (scaled !== bitmap) scaled.recycle()
