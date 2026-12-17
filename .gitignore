@@ -11,3 +11,4 @@ captures/
 *.keystore
 *.apk
 *.apk.sha256
+!app/voucher-signing.jks
