@@ -1,34 +1,21 @@
 package com.rainsunkist.vouchermaker.ui.screens
 
-import android.app.DatePickerDialog
-import android.graphics.Bitmap
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.rainsunkist.vouchermaker.export.ExportUtils
 import com.rainsunkist.vouchermaker.model.VoucherItem
-import com.rainsunkist.vouchermaker.model.WatermarkSettings
 import com.rainsunkist.vouchermaker.ui.AppViewModel
 import com.rainsunkist.vouchermaker.ui.UiState
-import com.rainsunkist.vouchermaker.ui.parseColorSafe
 import com.rainsunkist.vouchermaker.util.displayToIso
 import com.rainsunkist.vouchermaker.util.formatMoney
 import com.rainsunkist.vouchermaker.util.isoToDisplay
@@ -44,6 +31,8 @@ fun VoucherScreen(state: UiState, vm: AppViewModel) {
     val scope = rememberCoroutineScope()
     var exporting by remember { mutableStateOf(false) }
     var showAuto by remember { mutableStateOf(state.autoBatch != null) }
+    // 0 = ရေးသားရန် form, 1 = live preview
+    var previewTab by remember { mutableStateOf(false) }
 
     // JPG export: ComposeView ကို offscreen render ပြီး bitmap save လုပ်သည်
     fun exportJpg() {
@@ -64,80 +53,129 @@ fun VoucherScreen(state: UiState, vm: AppViewModel) {
         }
     }
 
-    LazyColumn(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Text("Voucher", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = draft.mode == "c", onClick = { vm.switchMode("c") }, label = { Text("Customer") })
-                FilterChip(selected = draft.mode == "d", onClick = { vm.switchMode("d") }, label = { Text("Dealer") })
-                if (draft.mode == "d") {
-                    OutlinedButton(onClick = { vm.startAutoBatchFromDraft(); showAuto = true }) { Text("Auto Generate") }
-                }
-            }
-        }
-
-        // အခြေခံအချက်အလက်များ
-        item {
-            Card { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = draft.invoiceNo, onValueChange = { v -> vm.updateDraft { it.copy(invoiceNo = v) } }, label = { Text("Invoice No") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                DateField(label = "Date", value = draft.date, onChange = { v -> vm.updateDraft { it.copy(date = v) } })
-                SuggestField(
-                    label = if (draft.mode == "d") "Dealer Name" else "Customer Name",
-                    value = draft.name,
-                    onValueChange = { v ->
-                        vm.updateDraft { it.copy(name = v) }
-                        val phone = vm.phoneForName(v, draft.mode == "d")
-                        if (!phone.isNullOrBlank()) vm.updateDraft { it.copy(phone = phone) }
-                    },
-                    suggestions = vm.suggestionsFor("name", draft.name, draft.mode == "d")
-                )
-                OutlinedTextField(value = draft.phone, onValueChange = { v -> vm.updateDraft { it.copy(phone = v) } }, label = { Text("Phone") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            } }
-        }
-
-        item { Text("ပစ္စည်းများ", fontWeight = FontWeight.SemiBold) }
-
-        // item rows
-        itemsIndexed(draft.items, key = { i, _ -> i }) { index, item ->
-            ItemRow(
-                index = index,
-                item = item,
-                dealerMode = draft.mode == "d",
-                vm = vm,
-                onChange = { newItem -> vm.updateItem(index) { newItem } },
-                onDelete = { vm.removeRow(index) }
+    Column(Modifier.fillMaxSize()) {
+        // Form နှင့် တိုက်ရိုက် Preview ကြားပြောင်းရန် tab များ
+        TabRow(selectedTabIndex = if (previewTab) 1 else 0) {
+            Tab(
+                selected = !previewTab,
+                onClick = { previewTab = false },
+                text = { Text("ရေးသားရန်") }
+            )
+            Tab(
+                selected = previewTab,
+                onClick = { previewTab = true },
+                text = { Text("Preview") }
             )
         }
 
-        item {
-            OutlinedButton(onClick = { vm.addRow() }) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("Row ထည့်") }
-        }
-
-        // totals
-        item {
-            Card { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val total = vm.draftTotal(draft)
-                val balance = vm.draftBalance(draft)
-                Text("စုစုပေါင်း: ${formatMoney(total)} Ks", fontWeight = FontWeight.Bold)
-                OutlinedTextField(value = draft.previousDue, onValueChange = { v -> vm.updateDraft { it.copy(previousDue = v) } }, label = { Text("ယခင်ကျန်ငွေ") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(value = draft.nstDue, onValueChange = { v -> vm.updateDraft { it.copy(nstDue = v) } }, label = { Text("NST မှ ပေးရန်ကျန်") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(), singleLine = true)
-                Text("ပေးရန်ကျန်ငွေ: ${formatMoney(balance)} Ks", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            } }
-        }
-
-        // actions
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = { vm.saveCurrentVoucher() }, modifier = Modifier.weight(1f)) { Text("Save") }
-                OutlinedButton(onClick = { exportJpg() }, enabled = !exporting, modifier = Modifier.weight(1f)) { Text(if (exporting) "Export..." else "JPG Export") }
+        if (previewTab) {
+            // ရေးလက်စ voucher ကို ချက်ချင်း အသက်ဝင်ပြသည့် preview
+            LazyColumn(
+                Modifier.fillMaxSize().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                item {
+                    Text("Invoice Preview", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "ရေးလက်စ အချက်အလက်များနှင့် ပစ္စည်းစာရင်းများ အလိုအလျောက် ပြောင်းလဲပြပါသည်",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                item {
+                    Card(Modifier.fillMaxWidth()) {
+                        VoucherPrintable(state)
+                    }
+                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { previewTab = false }, modifier = Modifier.weight(1f)) {
+                            Text("ပြန်ပြင်မယ်")
+                        }
+                        Button(onClick = { exportJpg() }, enabled = !exporting, modifier = Modifier.weight(1f)) {
+                            Text(if (exporting) "Export..." else "JPG Export")
+                        }
+                    }
+                }
             }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { vm.clearDraft() }, modifier = Modifier.fillMaxWidth()) { Text("အသစ်ရှင်းမယ်") }
-        }
+        } else {
+        LazyColumn(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item {
+                Text("Voucher", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = draft.mode == "c", onClick = { vm.switchMode("c") }, label = { Text("Customer") })
+                    FilterChip(selected = draft.mode == "d", onClick = { vm.switchMode("d") }, label = { Text("Dealer") })
+                    if (draft.mode == "d") {
+                        OutlinedButton(onClick = { vm.startAutoBatchFromDraft(); showAuto = true }) { Text("Auto Generate") }
+                    }
+                }
+            }
 
-        // Auto batch panel (dealer mode)
-        if (draft.mode == "d" && state.autoBatch != null && showAuto) {
-            item { AutoBatchPanel(state, vm, onClose = { showAuto = false }) }
+            // အခြေခံအချက်အလက်များ
+            item {
+                Card { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = draft.invoiceNo, onValueChange = { v -> vm.updateDraft { it.copy(invoiceNo = v) } }, label = { Text("Invoice No") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    DateField(label = "Date", value = draft.date, onChange = { v -> vm.updateDraft { it.copy(date = v) } })
+                    SuggestField(
+                        label = if (draft.mode == "d") "Dealer Name" else "Customer Name",
+                        value = draft.name,
+                        onValueChange = { v ->
+                            vm.updateDraft { it.copy(name = v) }
+                            val phone = vm.phoneForName(v, draft.mode == "d")
+                            if (!phone.isNullOrBlank()) vm.updateDraft { it.copy(phone = phone) }
+                        },
+                        suggestions = vm.suggestionsFor("name", draft.name, draft.mode == "d")
+                    )
+                    OutlinedTextField(value = draft.phone, onValueChange = { v -> vm.updateDraft { it.copy(phone = v) } }, label = { Text("Phone") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                } }
+            }
+
+            item { Text("ပစ္စည်းများ", fontWeight = FontWeight.SemiBold) }
+
+            // item rows
+            itemsIndexed(draft.items, key = { i, _ -> i }) { index, item ->
+                ItemRow(
+                    index = index,
+                    item = item,
+                    dealerMode = draft.mode == "d",
+                    vm = vm,
+                    onChange = { newItem -> vm.updateItem(index) { newItem } },
+                    onDelete = { vm.removeRow(index) }
+                )
+            }
+
+            item {
+                OutlinedButton(onClick = { vm.addRow() }) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("Row ထည့်") }
+            }
+
+            // totals
+            item {
+                Card { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val total = vm.draftTotal(draft)
+                    val balance = vm.draftBalance(draft)
+                    Text("စုစုပေါင်း: ${formatMoney(total)} Ks", fontWeight = FontWeight.Bold)
+                    OutlinedTextField(value = draft.previousDue, onValueChange = { v -> vm.updateDraft { it.copy(previousDue = v) } }, label = { Text("ယခင်ကျန်ငွေ") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(value = draft.nstDue, onValueChange = { v -> vm.updateDraft { it.copy(nstDue = v) } }, label = { Text("NST မှ ပေးရန်ကျန်") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Text("ပေးရန်ကျန်ငွေ: ${formatMoney(balance)} Ks", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                } }
+            }
+
+            // actions
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = { vm.saveCurrentVoucher() }, modifier = Modifier.weight(1f)) { Text("Save") }
+                    OutlinedButton(onClick = { exportJpg() }, enabled = !exporting, modifier = Modifier.weight(1f)) { Text(if (exporting) "Export..." else "JPG Export") }
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { previewTab = true }, modifier = Modifier.fillMaxWidth()) { Text("Preview ကြည့်မယ်") }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { vm.clearDraft() }, modifier = Modifier.fillMaxWidth()) { Text("အသစ်ရှင်းမယ်") }
+            }
+
+            // Auto batch panel (dealer mode)
+            if (draft.mode == "d" && state.autoBatch != null && showAuto) {
+                item { AutoBatchPanel(state, vm, onClose = { showAuto = false }) }
+            }
+        }
         }
     }
 }

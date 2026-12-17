@@ -259,8 +259,28 @@ fun VoucherPrintable(state: UiState) {
         }
 
         Column(Modifier.fillMaxWidth().border(2.dp, theme, RoundedCornerShape(10.dp)).padding(16.dp)) {
-            Text("VOUCHER", color = theme, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-            Text(if (draft.mode == "d") "Dealer Purchase List" else "Customer Voucher", color = theme)
+            // Logo (ရွေးထားပါက) နှင့် voucher အမျိုးအစား ခေါင်းစဉ်
+            val headerLogo = remember(state.app.logoBase64) {
+                runCatching {
+                    if (state.app.logoBase64.isBlank()) null else {
+                        val bytes = android.util.Base64.decode(state.app.logoBase64, android.util.Base64.DEFAULT)
+                        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                    }
+                }.getOrNull()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (headerLogo != null) {
+                    androidx.compose.foundation.Image(
+                        bitmap = headerLogo,
+                        contentDescription = "logo",
+                        modifier = Modifier.size(56.dp).padding(end = 8.dp)
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("VOUCHER", color = theme, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(if (draft.mode == "d") "Dealer Purchase List" else "Customer Voucher", color = theme)
+                }
+            }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {

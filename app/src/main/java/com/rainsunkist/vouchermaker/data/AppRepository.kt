@@ -8,7 +8,10 @@ import com.rainsunkist.vouchermaker.model.Customer
 import com.rainsunkist.vouchermaker.model.Dealer
 import com.rainsunkist.vouchermaker.model.Product
 import com.rainsunkist.vouchermaker.model.VoucherRecord
+import com.rainsunkist.vouchermaker.model.WatermarkSettings
+import com.rainsunkist.vouchermaker.util.CsvUtils
 import com.rainsunkist.vouchermaker.util.normalizeNo
+import com.rainsunkist.vouchermaker.util.parseMoney
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -93,16 +96,122 @@ class AppRepository(private val context: Context) {
     }
 
     // backup import ကို validation နဲ့ လုပ်သည် (security + data integrity)
+    // AppState JSON နှင့် HTML app ရဲ့ legacy backup JSON (app:"voucher") နှစ်မျိုးလုံးကို ပံ့ပိုးသည်
     suspend fun readBackupFromUri(uri: Uri): Result<AppState> = withContext(Dispatchers.IO) {
         runCatching {
             val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                 ?: error("ဖိုင်ဖတ်မရပါ")
             if (bytes.size.toLong() > MAX_IMPORT_BYTES) error("Backup ဖိုင် အရွယ်အစား ကြီးလွန်းပါသည်")
-            val text = bytes.toString(Charsets.UTF_8)
-            val imported = json.decodeFromString<AppState>(text)
+            val text = bytes.toString(Charsets.UTF_8).trim().removePrefix("\uFEFF")
+            val rootObj = runCatching { org.json.JSONObject(text) }.getOrNull()
+            val imported = if (rootObj != null && rootObj.optString("app") == "voucher" && rootObj.optJSONObject("data") != null) {
+                parseLegacyBackup(rootObj) ?: error("legacy backup ဖတ်မရပါ")
+            } else {
+                json.decodeFromString<AppState>(text)
+            }
             sanitizeState(imported)
         }
     }
+
+    // HTML app (localStorage) က ထုတ်ထားသော backup JSON ကို AppState သို့ ပြောင်းသည်
+    private fun parseLegacyBackup(root: org.json.JSONObject): AppState? {
+        val data = root.optJSONObject("data") ?: return null
+
+        fun pairs(name: String): List<Pair<String, String>> {
+            val arr = data.optJSONArray(name) ?: return emptyList()
+            val out = mutableListOf<Pair<String, String>>()
+            for (i in 0 until arr.length()) {
+                val item = arr.optJSONArray(i) ?: continue
+                val first = item.optString(0, "").trim()
+                val second = item.optString(1, "").trim()
+                if (first.isNotBlank()) out.add(first to second)
+            }
+            return out
+        }
+
+        fun products(name: String): List<Product> =
+            pairs(name).map { (n, p) -> Product(n, parseMoney(p)) }
+
+        fun records(name: String, mode: String): List<VoucherRecord> {
+            val arr = data.optJSONArray(name) ?: return emptyList()
+            val out = mutableListOf<VoucherRecord>()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val no = normalizeNo(o.optString("no", "")).take(20)
+                val recName = o.optString("name", "").trim().take(80)
+                val itemsText = o.optString("items", "").take(500)
+                val rawTotal = o.optLong("total", 0L)
+                if (no.isBlank() && recName.isBlank() && rawTotal == 0L) continue
+                val items = CsvUtils.parseItems(itemsText, mode)
+                val total = if (rawTotal != 0L) rawTotal else items.sumOf { it.amount }
+                val prev = o.optLong("prev", 0L)
+                val nst = o.optLong("nst", 0L)
+                val bal = if (o.has("bal")) o.optLong("bal", 0L) else total + prev - nst
+                out.add(
+                    VoucherRecord(
+                        no = no,
+                        name = recName,
+                        phone = o.optString("phone", "").take(30),
+                        date = o.optString("date", "").take(20),
+                        total = total.coerceAtLeast(0),
+                        prev = prev,
+                        nst = nst,
+                        bal = bal,
+                        itemsSummary = itemsText,
+                        items = items,
+                        mode = mode
+                    )
+                )
+                if (out.size >= 5000) break
+            }
+            return out
+        }
+
+        val wmObj = data.optJSONObject("watermarkSettings")
+        val watermark = WatermarkSettings(
+            enabled = wmObj?.optBoolean("enabled", true) ?: true,
+            type = if (wmObj?.optString("type") == "logo") "logo" else "text",
+            text = (wmObj?.optString("text", "VOUCHER MAKER") ?: "VOUCHER MAKER").take(40).ifBlank { "VOUCHER MAKER" },
+            textColor = wmObj?.optString("textColor", "#E87524") ?: "#E87524",
+            opacity = (wmObj?.optDouble("opacity", 7.5) ?: 7.5).toFloat(),
+            size = wmObj?.optInt("size", 30) ?: 30,
+            position = if (wmObj?.optString("position") == "diagonal") "diagonal" else "center"
+        )
+
+        val logoRaw = data.optString("logo", "")
+        val logoBase64 = if (logoRaw.startsWith("data:")) logoRaw.substringAfter("base64,", "") else logoRaw
+        val themeRaw = data.optString("themeColor", "#E87524").ifBlank { "#E87524" }
+        val theme = if (themeRaw.equals("#8b1a1a", ignoreCase = true)) "#E87524" else themeRaw
+
+        val state = AppState(
+            customers = pairs("vc").map { Customer(it.first.take(80), it.second.take(30)) },
+            products = products("vp"),
+            dealerProducts = products("vpd"),
+            dealers = pairs("vd").map { Dealer(it.first.take(80), it.second.take(30)) },
+            history = records("vh", "c"),
+            dealerHistory = records("vhd", "d"),
+            lastNo = data.optLong("lastNo", 1013L).coerceAtLeast(0),
+            lastNoDealer = data.optLong("lastNod", 0L).coerceAtLeast(0),
+            themeColor = theme,
+            mode = if (data.optString("mode") == "d") "d" else "c",
+            logoBase64 = logoBase64.take(500_000),
+            watermark = watermark,
+            lastBackupMs = data.optLong("lastBackup", 0L).coerceAtLeast(0)
+        )
+        return sanitizeState(state)
+    }
+
+    // CSV (invoice_history.csv / dealer_history.csv) ကို မှတ်တမ်းအဖြစ် ပြန်ဖတ်သည်
+    suspend fun readHistoryCsvFromUri(uri: Uri, mode: String): Result<List<VoucherRecord>> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: error("ဖိုင်ဖတ်မရပါ")
+                if (bytes.size.toLong() > MAX_IMPORT_BYTES) error("CSV ဖိုင် အရွယ်အစား ကြီးလွန်းပါသည်")
+                val text = bytes.toString(Charsets.UTF_8)
+                CsvUtils.parseHistoryCsv(text, if (mode == "d") "d" else "c")
+            }
+        }
 
     // import လုပ်လာသော data ကို type/size/format စစ်ပြီး သန့်စင်သည်
     fun sanitizeState(s: AppState): AppState {

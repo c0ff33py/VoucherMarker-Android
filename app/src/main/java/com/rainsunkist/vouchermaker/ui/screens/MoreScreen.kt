@@ -42,6 +42,12 @@ fun MoreScreen(state: UiState, vm: AppViewModel) {
     val csvDealerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) vm.exportHistoryCsv(uri, dealerMode = true)
     }
+    val importCustomerCsvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.importHistoryCsv(uri, dealerMode = false)
+    }
+    val importDealerCsvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.importHistoryCsv(uri, dealerMode = true)
+    }
 
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
@@ -84,10 +90,41 @@ fun MoreScreen(state: UiState, vm: AppViewModel) {
 
         if (section == "backup") {
             item { Text("Backup/Restore", fontWeight = FontWeight.SemiBold) }
-            item { Text("အချက်အလက်များကို device ထဲတွင် offline သိမ်းထားပါသည်။ Backup ကို JSON ဖိုင်အဖြစ် export လုပ်နိုင်ပါသည်။") }
+            item { Text("အချက်အလက်များကို device ထဲတွင် offline သိမ်းထားပါသည်။ Backup ကို JSON ဖိုင်အဖြစ် export လုပ်နိုင်ပါသည်။ အရင် HTML app က Backup JSON ဖိုင်ကိုလည်း ပြန်ထည့်နိုင်ပါသည်။") }
             item { Button(onClick = { backupLauncher.launch("voucher_backup.json") }, modifier = Modifier.fillMaxWidth()) { Text("Backup သိမ်းမယ် (JSON)") } }
-            item { OutlinedButton(onClick = { restoreLauncher.launch(arrayOf("application/json", "text/*")) }, modifier = Modifier.fillMaxWidth()) { Text("Backup ပြန်ထည့်မယ်") } }
-            item { OutlinedButton(onClick = { csvCustomerLauncher.launch("customer_history.csv") }, modifier = Modifier.fillMaxWidth()) { Text("Customer History CSV") } }
+            item { OutlinedButton(onClick = { restoreLauncher.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth()) { Text("JSON Backup ပြန်ထည့်မယ်") } }
+            item { HorizontalDivider() }
+            item { Text("CSV မှတ်တမ်း ပြန်ထည့်ရန်", fontWeight = FontWeight.SemiBold) }
+            item {
+                Text(
+                    "အရင် app က ထုတ်ထားတဲ့ invoice_history.csv (Customer) သို့မဟုတ် dealer_history.csv (Dealer) ဖိုင်ကို ရွေးပါ။ " +
+                        "မှတ်တမ်းအသစ်များ ပေါင်းထည့်ပြီး နံပါတ်တူရှိပါက အစားထိုးပေးပါမည်။",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            item {
+                OutlinedButton(
+                    onClick = {
+                        importCustomerCsvLauncher.launch(
+                            arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("invoice_history.csv ပြန်ထည့် (Customer)") }
+            }
+            item {
+                OutlinedButton(
+                    onClick = {
+                        importDealerCsvLauncher.launch(
+                            arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("dealer_history.csv ပြန်ထည့် (Dealer)") }
+            }
+            item { HorizontalDivider() }
+            item { Text("မှတ်တမ်း CSV ထုတ်ရန်", fontWeight = FontWeight.SemiBold) }
+            item { OutlinedButton(onClick = { csvCustomerLauncher.launch("invoice_history.csv") }, modifier = Modifier.fillMaxWidth()) { Text("Customer History CSV") } }
             item { OutlinedButton(onClick = { csvDealerLauncher.launch("dealer_history.csv") }, modifier = Modifier.fillMaxWidth()) { Text("Dealer History CSV") } }
             item {
                 val last = app.lastBackupMs

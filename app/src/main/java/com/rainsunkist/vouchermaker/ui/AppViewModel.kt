@@ -363,6 +363,61 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // မူလ app က ထုတ်ထားသော invoice_history.csv / dealer_history.csv ကို ပြန်ထည့်သည်
+    fun importHistoryCsv(uri: Uri, dealerMode: Boolean) {
+        viewModelScope.launch {
+            val res = repo.readHistoryCsvFromUri(uri, if (dealerMode) "d" else "c")
+            res.onSuccess { imported ->
+                if (imported.isEmpty()) {
+                    msg("CSV ထဲမှာ မှတ်တမ်း မတွေ့ပါ")
+                    return@onSuccess
+                }
+
+                val current = _ui.value.app
+                val target = if (dealerMode) current.dealerHistory else current.history
+                val existingNos = target.map { it.no }.toSet()
+                val addedCount = imported.count { it.no.isBlank() || it.no !in existingNos }
+                val updatedCount = imported.size - addedCount
+
+                _ui.update { s ->
+                    val app = s.app
+                    var nextNo = if (dealerMode) app.lastNoDealer else app.lastNo
+                    val list = (if (dealerMode) app.dealerHistory else app.history).toMutableList()
+                    imported.forEach { original ->
+                        var rec = original
+                        if (rec.no.isBlank()) {
+                            nextNo += 1
+                            rec = rec.copy(no = nextNo.toString())
+                        }
+                        val idx = list.indexOfFirst { it.no == rec.no }
+                        if (idx >= 0) list[idx] = rec else list.add(rec)
+                        nextNo = max(nextNo, normalizeNo(rec.no).toLongOrNull() ?: 0L)
+                    }
+                    val limited = list.takeLast(5000)
+                    var newApp = if (dealerMode) {
+                        app.copy(dealerHistory = limited, lastNoDealer = nextNo)
+                    } else {
+                        app.copy(history = limited, lastNo = nextNo)
+                    }
+                    // မှတ်တမ်းထဲက နာမည်များကို customer/dealer စာရင်းထဲပါ ဖြည့်ပေးသည်
+                    val names = imported.map { it.name.trim() }.filter { it.isNotBlank() }.distinct()
+                    if (dealerMode) {
+                        val existing = newApp.dealers.map { it.name.lowercase(Locale.ROOT) }.toSet()
+                        val additions = names.filter { it.lowercase(Locale.ROOT) !in existing }.map { Dealer(it, "") }
+                        newApp = newApp.copy(dealers = (newApp.dealers + additions).take(2000))
+                    } else {
+                        val existing = newApp.customers.map { it.name.lowercase(Locale.ROOT) }.toSet()
+                        val additions = names.filter { it.lowercase(Locale.ROOT) !in existing }.map { Customer(it, "") }
+                        newApp = newApp.copy(customers = (newApp.customers + additions).take(2000))
+                    }
+                    s.copy(app = newApp)
+                }
+                persistCurrentState()
+                msg("CSV မှ မှတ်တမ်း ${imported.size} ခု ထည့်ပြီးပါပြီ (အသစ် $addedCount / အပ်ဒိတ် $updatedCount)")
+            }.onFailure { msg("CSV ပြန်ထည့်၍ မရပါ: ${it.message ?: "ဖိုင်မမှန်"}") }
+        }
+    }
+
     fun exportHistoryCsv(uri: Uri, dealerMode: Boolean) {
         viewModelScope.launch {
             val list = if (dealerMode) _ui.value.app.dealerHistory else _ui.value.app.history
@@ -370,7 +425,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 append('\uFEFF')
                 appendLine("No,Name,Phone,Date,Total,Previous,NST,Balance,Items")
                 list.forEach { r ->
-                    appendLine(listOf(r.no, r.name, r.phone, r.date, r.total.toString(), r.prev.toString(), r.nst.toString(), r.bal.toString(), r.itemsSummary)
+                    appendLine(listOf(r.no, r.name, r.phone, r.date, r.total.toString(), r.prev.toString(), r.nst.toString(), r.bal.toString(), CsvUtils.recordToItemsText(r))
                         .joinToString(",") { csvQuote(it) })
                 }
             }
