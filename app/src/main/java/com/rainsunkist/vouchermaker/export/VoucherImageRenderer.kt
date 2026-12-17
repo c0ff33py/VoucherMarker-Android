@@ -286,7 +286,7 @@ object VoucherImageRenderer {
         canvas: Canvas,
         layouts: List<StaticLayout?>,
         colWidths: List<Int>,
-        startX: Int,
+        startX: Float,
         top: Float,
         rowHeight: Int
     ) {
