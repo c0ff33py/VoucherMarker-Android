@@ -636,8 +636,23 @@ function pick(x){
     q.focus();const r=document.createRange();r.selectNodeContents(q);const s=getSelection();s.removeAllRanges();s.addRange(r);
   }
 }
+// Keep Android IME composition intact (especially Burmese pre-base vowels such as U+1031).
+const composingEditors=new WeakSet();
+document.addEventListener('compositionstart',e=>{
+  if(e.target&&e.target.isContentEditable)composingEditors.add(e.target);
+});
+document.addEventListener('compositionend',e=>{
+  if(e.target&&e.target.isContentEditable){
+    composingEditors.delete(e.target);
+    if(e.target===cur)showDD(e.target);
+    if(document.activeElement!==e.target)normalizeEditable(e.target);
+  }
+});
 document.addEventListener('focusin',e=>showDD(e.target));
-document.addEventListener('input',e=>{if(e.target===cur)showDD(e.target)});
+document.addEventListener('input',e=>{
+  if(e.isComposing||composingEditors.has(e.target))return;
+  if(e.target===cur)showDD(e.target);
+});
 dd.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-i]');if(d)pick(items[d.dataset.i])});
 addEventListener('scroll',place,true);addEventListener('resize',place);
 document.addEventListener('keydown',e=>{
@@ -655,8 +670,8 @@ document.addEventListener('paste',e=>{
   e.preventDefault();
   document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\s*\n\s*/g,' '));
 });
-document.addEventListener('focusout',e=>{
-  const t=e.target;if(!t.isContentEditable)return;
+function normalizeEditable(t){
+  if(!t||!t.isContentEditable)return;
   const td=t.closest('td'),txt=t.innerText;
   if(td&&td.classList.contains('q')){
     const q=qtyParse(txt);
@@ -666,6 +681,12 @@ document.addEventListener('focusout',e=>{
   else if(t.id==='inv')t.textContent=normNo(txt)||nextFree();
   else t.textContent=txt.replace(/\s+/g,' ').trim();
   calc();
+}
+document.addEventListener('focusout',e=>{
+  const t=e.target;if(!t.isContentEditable)return;
+  // Never rewrite a contenteditable node while the Android keyboard is composing text.
+  if(e.isComposing||composingEditors.has(t))return;
+  normalizeEditable(t);
   setTimeout(()=>{if(document.activeElement!==cur)hideDD()},150);
 });
 
