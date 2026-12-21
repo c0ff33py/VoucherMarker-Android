@@ -134,3 +134,44 @@ jobs:
             app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
+
+  cleanup-legacy-compose:
+    name: Remove legacy compose releases and tags
+    if: contains(github.event.head_commit.message, '[remove-compose]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+      HAS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+      HAS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+    steps:
+      - name: Check release signing secrets
+        shell: bash
+        run: |
+          echo "ANDROID_KEYSTORE_BASE64 set: $HAS_KEYSTORE"
+          echo "ANDROID_KEYSTORE_PASSWORD set: $HAS_KEYSTORE_PASSWORD"
+          echo "ANDROID_KEY_ALIAS set: $HAS_KEY_ALIAS"
+          echo "ANDROID_KEY_PASSWORD set: $HAS_KEY_PASSWORD"
+
+      - name: Delete compose releases and tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tag in latest-compose build-log; do
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release delete "$tag" --yes
+              echo "Deleted release $tag"
+            else
+              echo "No release for $tag"
+            fi
+            if gh api --silent -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/${tag}" >/dev/null 2>&1; then
+              echo "Deleted tag $tag"
+            else
+              echo "No tag $tag (or already removed)"
+            fi
+          done

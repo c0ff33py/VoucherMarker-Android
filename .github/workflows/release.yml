@@ -1,6 +1,9 @@
 name: Publish Voucher Maker Release
 
 on:
+  push:
+    tags:
+      - 'v*'
   release:
     types: [published]
 
@@ -8,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: voucher-maker-release-${{ github.event.release.tag_name }}
+  group: voucher-maker-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -23,10 +26,19 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
     steps:
-      - name: Check out the published release tag
+      - name: Check out the release tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.ref_name }}
+
+      - name: Verify release signing secrets are configured
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_KEYSTORE_BASE64:?Add ANDROID_KEYSTORE_BASE64 in GitHub Actions secrets}"
+          : "${ANDROID_KEYSTORE_PASSWORD:?Add ANDROID_KEYSTORE_PASSWORD in GitHub Actions secrets}"
+          : "${ANDROID_KEY_ALIAS:?Add ANDROID_KEY_ALIAS in GitHub Actions secrets}"
+          : "${ANDROID_KEY_PASSWORD:?Add ANDROID_KEY_PASSWORD in GitHub Actions secrets}"
 
       - name: Verify release tag matches app version
         shell: bash
@@ -40,6 +52,33 @@ jobs:
           if [[ "${GITHUB_REF_NAME}" != "v${APP_VERSION}" ]]; then
             echo "Release tag ${GITHUB_REF_NAME} does not match app version v${APP_VERSION}"
             exit 1
+          fi
+
+      - name: Create GitHub Release for pushed tag
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping creation"
+          else
+            NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+            cat > "$NOTES_FILE" <<EOF
+          ## Voucher Maker $TAG
+
+          Offline voucher and dealer-record Android app (WebView $TAG), released under the MIT License.
+
+          - Customer Voucher and Dealer List modes
+          - Invoice history, monthly summary and CSV export
+          - JPG export and JSON backup/restore
+          - Android 8.0 (API 26) and later
+
+          See README.md for the full Burmese and English guide.
+          EOF
+            gh release create "$TAG" --title "Voucher Maker $TAG" --notes-file "$NOTES_FILE" --verify-tag
           fi
 
       - name: Set up Java 17
@@ -70,10 +109,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          : "${ANDROID_KEYSTORE_BASE64:?Add ANDROID_KEYSTORE_BASE64 in GitHub Actions secrets}"
-          : "${ANDROID_KEYSTORE_PASSWORD:?Add ANDROID_KEYSTORE_PASSWORD in GitHub Actions secrets}"
-          : "${ANDROID_KEY_ALIAS:?Add ANDROID_KEY_ALIAS in GitHub Actions secrets}"
-          : "${ANDROID_KEY_PASSWORD:?Add ANDROID_KEY_PASSWORD in GitHub Actions secrets}"
           KEYSTORE_PATH="$RUNNER_TEMP/voucher-maker-upload.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
@@ -96,5 +131,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" "$APK_NAME" "$APK_NAME.sha256" --clobber
-          gh release view "${{ github.event.release.tag_name }}" --json name,tagName,url,assets
+          gh release upload "${GITHUB_REF_NAME}" "$APK_NAME" "$APK_NAME.sha256" --clobber
+          gh release view "${GITHUB_REF_NAME}" --json name,tagName,url,assets
