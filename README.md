@@ -9,6 +9,15 @@ Voucher Maker သည် ဝယ်သူဘောက်ချာနှင့် �
 
 > **အရေးကြီး:** App ကို ဖယ်ရှားခြင်း (Uninstall) သို့မဟုတ် App Data ရှင်းခြင်းမလုပ်မီ \`စာရင်းစီမံ → Backup သိမ်းမယ်\` ကို အရင်လုပ်ပါ။ Backup မရှိပါက ဖုန်းထဲတွင် သိမ်းထားသောစာရင်းများ ပျောက်ဆုံးနိုင်သည်။
 
+## License / လိုင်စင်
+
+ဒီ Project ကို [MIT License](LICENSE) အောက်မှာ ထုတ်ပြန်ထားပါတယ်။
+Copyright (c) 2026 c0ff33py
+
+သုံးစွဲခြင်း၊ ပြင်ဆင်ခြင်း၊ မျှဝေခြင်းနှင့် လုပ်ငန်းရည်ရွယ်ချက်အတွက် အသုံးပြုခြင်းတို့ လွတ်လပ်စွာ လုပ်ဆောင်နိုင်ပါတယ်။ သို့သော် ပြန်လည်မျှဝေသည့်အခါ မူရင်း Copyright နှင့် License စာသားကို ထည့်သွင်းပေးရမည်။ Software ကို အာမခံချက်မပါဘဲ "AS IS" အဖြစ် ပေးထားပါသည်။
+
+This project is released under the [MIT License](LICENSE). Free for personal and commercial use, modification and redistribution, provided the original copyright and license notice are retained. Provided "AS IS", without warranty.
+
 ## Version 1.1.7 — Burmese IME Composition Fix
 
 - Prevents dropdown refresh and contenteditable cleanup from running while Android IME composition is active.
