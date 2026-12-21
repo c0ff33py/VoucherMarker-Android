@@ -80,7 +80,7 @@ jobs:
           grep -q 'function autoProductGroups' app/src/main/assets/index.html
           grep -q 'function generateAutoBuyerVouchers' app/src/main/assets/index.html
           grep -q 'data-auto-merge' app/src/main/assets/index.html
-          grep -q 'အနည်းဆုံး ပစ္စည်းအတန်း ၃ တန်း' README.md
+          grep -q 'Download APK' README.md
           grep -q 'capturePicture' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           grep -q 'picture.draw(canvas)' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
           grep -q 'final int cropHeight' app/src/main/java/com/rainsunkist/vouchermaker/MainActivity.java
