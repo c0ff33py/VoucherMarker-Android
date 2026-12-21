@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APP_VERSION="$(sed -n "s/.*versionName '\\([^']*\\)'.*/\\1/p" app/build.gradle | head -n 1)"
+          APP_VERSION="$(awk -F"'" '/versionName/ { print $2; exit }' app/build.gradle)"
           if [[ -z "$APP_VERSION" ]]; then
             echo "Could not read app version from app/build.gradle"
             exit 1
